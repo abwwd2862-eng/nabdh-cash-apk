@@ -1,0 +1,2 @@
+rootProject.name = "NABDH_CASH"
+include ':app'
