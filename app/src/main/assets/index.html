@@ -108,13 +108,16 @@
     th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: right; }
     th { background: #f1f5f9; color: var(--primary); }
     @media print { .topbar, .bottom-nav, .no-print { display: none !important; } body { padding-bottom: 0; background: #fff; } }
+    .kpi.clickable { cursor: pointer; transition: transform 0.12s ease; }
+    .kpi.clickable:active { transform: scale(0.97); }
+    .expired-row { border: 1.5px solid #dc2626; background: #fef2f2; border-radius: 11px; padding: 10px; margin-bottom: 8px; }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div>
       <h1>NABDH CASH PRO MAX</h1>
-      <small id="topSub">نظام صيدلية نبض الشامل — v3.0.0</small>
+      <small id="topSub">نظام صيدلية نبض الشامل — v3.1.0</small>
     </div>
     <div id="topActions" class="top-btns hidden">
       <span id="syncPill" class="sync-pill">متصل</span>
@@ -334,13 +337,44 @@
       </div>
 
       <div class="subtabs">
-        <button class="subtab active" onclick="switchSub('ord','po',this)">طلبات الشراء</button>
-        <button class="subtab" onclick="switchSub('ord','suppliers',this)">الموردون والمدفوعات</button>
+        <button class="subtab active" onclick="switchSub('ord','smartdash',this)">🎯 لوحة عامل الطلبيات الذكية</button>
+        <button class="subtab" onclick="switchSub('ord','issues',this)">🚨 مشكلات الصيدلية</button>
+        <button class="subtab" onclick="switchSub('ord','tasks',this)">✅ المهام اليومية</button>
+        <button class="subtab" onclick="switchSub('ord','po',this)">طلبات الشراء</button>
+        <button class="subtab" onclick="switchSub('ord','suppliers',this)">الموردون</button>
         <button class="subtab" onclick="switchSub('ord','shortages',this)">النواقص</button>
         <button class="subtab" onclick="switchSub('ord','myreports',this)">تقارير نهاية العمل</button>
       </div>
+      <div id="ord-smartdash" class="ord-pane">
+        <div class="card"><h3>1️⃣ الأصناف الناقصة (تحديث تلقائي)</h3><div id="clerkSecShortages"></div></div>
+        <div class="card" style="border:2px solid #dc2626;"><h3 style="color:#dc2626;">2️⃣ الأدوية المنتهية الصلاحية (ممنوع صرفها)</h3><div id="clerkSecExpired"></div></div>
+        <div class="card" style="border:1.5px solid #d97706;"><h3 style="color:#b45309;">3️⃣ الأدوية القريبة من انتهاء الصلاحية (<span id="clerkExpDaysLbl">60</span> يوماً)</h3><div id="clerkSecNearExp"></div></div>
+        <div class="card"><h3>4️⃣ الأصناف القريبة من النفاد (تقديرات استهلاك)</h3><div id="clerkSecNearLow"></div></div>
+      </div>
+      <div id="ord-issues" class="ord-pane hidden">
+        <div class="card">
+          <div class="flex-between">
+            <h3>🚨 مشكلات الصيدلية — PHARMACY ISSUES</h3>
+            <div class="actions-row" style="margin:0;">
+              <select id="issueStatusFilter" style="width:auto;padding:5px 8px;font-size:0.76rem;" onchange="renderPharmacyIssues()">
+                <option value="">كل الحالات</option>
+                <option value="جديدة">جديدة</option>
+                <option value="قيد المعالجة">قيد المعالجة</option>
+                <option value="بانتظار المدير">بانتظار المدير</option>
+                <option value="تم الحل">تم الحل</option>
+                <option value="مغلقة">مغلقة</option>
+              </select>
+              <button class="btn btn-accent btn-sm" onclick="scanAndSyncIssues()">🔄 فحص تلقائي للمشكلات</button>
+            </div>
+          </div>
+          <div id="pharmacyIssuesList" style="margin-top:8px;"></div>
+        </div>
+      </div>
+      <div id="ord-tasks" class="ord-pane hidden">
+        <div class="card"><h3>✅ مركز المهام اليومية لعامل الطلبيات</h3><div id="clerkTasksList"></div></div>
+      </div>
 
-      <div id="ord-po" class="ord-pane">
+      <div id="ord-po" class="ord-pane hidden">
         <div class="card">
           <h3>إنشاء طلب شراء جديد</h3>
           <div class="grid-2">
@@ -588,11 +622,29 @@
           <button class="btn btn-accent btn-block" style="margin-top:8px;" onclick="publishAppUpdate()">نشر التحديث</button>
         </div>
         <div class="card">
-          <h3>💾 النسخ الاحتياطي والاستعادة</h3>
+          <h3>⚙️ إعدادات الصيدلية والتطبيق والتنبيهات</h3>
+          <div class="grid-2">
+            <div><label>اسم الصيدلية</label><input id="setPharmName" value="صيدلية نبض" /></div>
+            <div><label>فترة تنبيه قرب انتهاء الصلاحية (أيام)</label>
+              <select id="setExpDays">
+                <option value="30">خلال 30 يوماً</option>
+                <option value="60" selected>خلال 60 يوماً</option>
+                <option value="90">خلال 90 يوماً</option>
+                <option value="120">خلال 120 يوماً</option>
+              </select>
+            </div>
+            <div><label>فترة مخصصة بالأيام (اختياري)</label><input id="setExpCustom" type="number" min="1" placeholder="مثال: 45" /></div>
+            <div><label>تفعيل NABDH AI</label><select id="setAiEnabled"><option value="true">مفعّل</option><option value="false">موقوف</option></select></div>
+          </div>
+          <button class="btn btn-accent btn-block" style="margin-top:8px;" onclick="savePharmacySettings()">حفظ إعدادات الصيدلية</button>
+        </div>
+        <div class="card">
+          <h3>💾 النسخ الاحتياطي والاستعادة الفعلية</h3>
           <div class="actions-row">
             <button class="btn" onclick="downloadFullBackup()">⬇️ تنزيل نسخة احتياطية كاملة (JSON)</button>
             <input id="restoreFileInp" type="file" accept=".json" class="hidden" onchange="inspectBackupFile(event)" />
-            <button class="btn btn-outline" onclick="document.getElementById('restoreFileInp').click()">⬆️ فحص واستعادة نسخة</button>
+            <button class="btn btn-outline" onclick="document.getElementById('restoreFileInp').click()">⬆️ اختيار ملف استعادة</button>
+            <button id="execRestoreBtn" class="btn btn-danger hidden" onclick="executeRestoreBackup()">⚠️ تنفيذ الاستعادة الآن</button>
           </div>
           <div id="backupStatus" style="font-size:0.8rem;color:var(--muted);margin-top:8px;"></div>
         </div>
@@ -644,11 +696,31 @@
   <script>
     const SB_URL = "https://zjseavpzlziiqhoamphk.supabase.co";
     const SB_KEY = "sb_publishable_s944ZJ_HkSB2QSHWmgLXSQ_0T1cKC-F";
-    const APP_VERSION = "3.0.0";
+    const APP_VERSION = "3.1.0";
     const SUPER_ADMIN_PHONE = "770439440";
 
     let USER = JSON.parse(localStorage.getItem("nabdh_sb_user") || "null");
-    let ALL_USERS = [], ALL_ROLES = [], ALL_BOXES = [], ALL_BRANCHES = [], ALL_ACCOUNTS = [], ALL_MEDS = [], ALL_SUPPLIERS = [], ALL_GROUPS = [];
+    let ALL_USERS = [], ALL_ROLES = [], ALL_BOXES = [], ALL_BRANCHES = [], ALL_ACCOUNTS = [], ALL_MEDS = [], ALL_BATCHES = [], ALL_SUPPLIERS = [], ALL_GROUPS = [], ALL_ISSUES = [], ALL_CLOSINGS = [], ALL_POS = [], ALL_CLERK_REPS = [], ALL_TASKS = [];
+    let PHARM_SETTINGS = { name: "صيدلية نبض", expiry_alert_days: 60, ai_enabled: true };
+    let PENDING_RESTORE_DUMP = null, PENDING_REPORT_PHOTOS = [];
+    const BUSY_LOCKS = {};
+
+    async function runSafeAction(lockKey, fn, successMsg) {
+      if (BUSY_LOCKS[lockKey]) return;
+      BUSY_LOCKS[lockKey] = true;
+      showGlobalErr("");
+      try {
+        const res = await fn();
+        if (successMsg) showToast("✅ تم بنجاح", successMsg);
+        return res;
+      } catch (e) {
+        const msg = e && e.message ? e.message : String(e);
+        showGlobalErr(msg);
+        alert("❌ تعذر تنفيذ الأمر: " + msg);
+      } finally {
+        BUSY_LOCKS[lockKey] = false;
+      }
+    }
     let CURRENT_TAB = "", ACTIVE_CHAT_TARGET = { type: "group", id: 1 };
     let CHAT_MSGS_CACHE = [], REPLY_TO_MSG = null, PENDING_ATTACH = null, MEDIA_REC = null, AUDIO_CHUNKS = [];
     let PO_DRAFT_ITEMS = [], LAST_REPORT_ROWS = [], LAST_REPORT_TITLE = "", LATEST_CFG = null;
@@ -812,24 +884,68 @@
     }
 
     async function loadCoreMetadata() {
-      const [u, r, b, br, acc, sup, meds, grps] = await Promise.allSettled([
-        sbFetch("nabdh_users?select=id,full_name,phone,role,is_active,last_seen_at&order=id.asc"),
-        sbFetch("nabdh_roles?select=*&order=code.asc"),
-        sbFetch("nabdh_cashboxes?select=*&order=id.asc"),
-        sbFetch("nabdh_branches?select=*&order=id.asc"),
-        sbFetch("nabdh_accounts?select=*&order=code.asc"),
-        sbFetch("nabdh_suppliers?select=*&order=id.asc"),
-        sbFetch("nabdh_medicines?select=*&order=name.asc"),
-        sbFetch("nabdh_chat_groups?select=*&order=id.asc")
-      ]);
-      if (u.status === "fulfilled") ALL_USERS = u.value || [];
-      if (r.status === "fulfilled") ALL_ROLES = r.value || [];
-      if (b.status === "fulfilled") ALL_BOXES = b.value || [];
-      if (br.status === "fulfilled") ALL_BRANCHES = br.value || [];
-      if (acc.status === "fulfilled") ALL_ACCOUNTS = acc.value || [];
-      if (sup.status === "fulfilled") ALL_SUPPLIERS = sup.value || [];
-      if (meds.status === "fulfilled") ALL_MEDS = meds.value || [];
-      if (grps.status === "fulfilled") ALL_GROUPS = grps.value || [];
+      try {
+        const [u, r, b, br, acc, sup, meds, grps, bat, iss, set] = await Promise.allSettled([
+          sbFetch("nabdh_users?select=id,full_name,phone,role,is_active,last_seen_at&order=id.asc"),
+          sbFetch("nabdh_roles?select=*&order=code.asc"),
+          sbFetch("nabdh_cashboxes?select=*&order=id.asc"),
+          sbFetch("nabdh_branches?select=*&order=id.asc"),
+          sbFetch("nabdh_accounts?select=*&order=code.asc"),
+          sbFetch("nabdh_suppliers?select=*&order=id.asc"),
+          sbFetch("nabdh_medicines?select=*&order=name.asc"),
+          sbFetch("nabdh_chat_groups?select=*&order=id.asc"),
+          sbFetch("nabdh_medicine_batches?select=*&order=expiry_date.asc"),
+          sbFetch("nabdh_pharmacy_issues?select=*&order=discovered_at.desc&limit=100"),
+          sbFetch("nabdh_settings?key=eq.pharmacy_profile&select=value")
+        ]);
+        if (u.status === "fulfilled") ALL_USERS = u.value || [];
+        if (r.status === "fulfilled") ALL_ROLES = r.value || [];
+        if (b.status === "fulfilled") ALL_BOXES = b.value || [];
+        if (br.status === "fulfilled") ALL_BRANCHES = br.value || [];
+        if (acc.status === "fulfilled") ALL_ACCOUNTS = acc.value || [];
+        if (sup.status === "fulfilled") ALL_SUPPLIERS = sup.value || [];
+        if (meds.status === "fulfilled") ALL_MEDS = meds.value || [];
+        if (grps.status === "fulfilled") ALL_GROUPS = grps.value || [];
+        if (bat.status === "fulfilled") ALL_BATCHES = bat.value || [];
+        if (iss.status === "fulfilled") ALL_ISSUES = iss.value || [];
+        if (set.status === "fulfilled" && set.value && set.value[0]?.value) {
+          PHARM_SETTINGS = { ...PHARM_SETTINGS, ...set.value[0].value };
+        }
+      } catch (e) { showGlobalErr("تعذر تحديث البيانات: " + e.message); }
+    }
+
+    // ==================== MULTI-BATCH FEFO & EXPIRY HELPERS ====================
+    function getInventoryStatusLists() {
+      const today = new Date().toISOString().slice(0, 10);
+      const alertDays = Number(PHARM_SETTINGS.expiry_alert_days || 60);
+      const cutoff = new Date(Date.now() + alertDays * 86400000).toISOString().slice(0, 10);
+      const expired = [], nearExp = [], shortages = [], nearLow = [];
+
+      for (const m of ALL_MEDS) {
+        if (m.current_qty <= m.min_qty) shortages.push(m);
+        else if (m.current_qty <= Math.ceil(m.min_qty * 1.5)) nearLow.push(m);
+
+        const mBatches = ALL_BATCHES.filter(b => b.medicine_id === m.id && b.quantity > 0);
+        if (mBatches.length > 0) {
+          // Evaluate strictly per batch (FEFO) — do not mark whole medicine expired if valid batches exist
+          for (const b of mBatches) {
+            if (b.expiry_date < today) {
+              expired.push({ medicine: m, batch_id: b.id, batch_number: b.batch_number, qty: b.quantity, expiry_date: b.expiry_date, location: b.storage_location || m.storage_location, is_quarantined: b.is_quarantined });
+            } else if (b.expiry_date <= cutoff) {
+              const daysLeft = Math.max(0, Math.ceil((new Date(b.expiry_date).getTime() - Date.now()) / 86400000));
+              nearExp.push({ medicine: m, batch_number: b.batch_number, qty: b.quantity, expiry_date: b.expiry_date, daysLeft, riskValue: b.quantity * (b.buy_price || m.buy_price || 0) });
+            }
+          }
+        } else if (m.expiry_date && m.current_qty > 0) {
+          if (m.expiry_date < today) {
+            expired.push({ medicine: m, batch_id: null, batch_number: "عام", qty: m.current_qty, expiry_date: m.expiry_date, location: m.storage_location, is_quarantined: false });
+          } else if (m.expiry_date <= cutoff) {
+            const daysLeft = Math.max(0, Math.ceil((new Date(m.expiry_date).getTime() - Date.now()) / 86400000));
+            nearExp.push({ medicine: m, batch_number: "عام", qty: m.current_qty, expiry_date: m.expiry_date, daysLeft, riskValue: m.current_qty * (m.buy_price || 0) });
+          }
+        }
+      }
+      return { shortages, expired, nearExp, nearLow, alertDays };
     }
 
     async function initApp() {
@@ -916,12 +1032,21 @@
       const todayStr = new Date().toISOString().slice(0, 10);
       const todayReps = clerkReps.filter(r => r.work_date === todayStr);
 
+      ALL_CLOSINGS = closings; ALL_POS = pos; ALL_CLERK_REPS = clerkReps;
+      const st = getInventoryStatusLists();
+      const openIssues = ALL_ISSUES.filter(i => !["تم الحل","مغلقة"].includes(i.status));
+      const mgrIssues = ALL_ISSUES.filter(i => i.status === "بانتظار المدير");
       document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi clickable" onclick="openManagerDetail('shortages')"><span>إجمالي النواقص</span><strong style="color:var(--danger);">${st.shortages.length}</strong></div>
+        <div class="kpi clickable" style="border-right-color:#dc2626;" onclick="openManagerDetail('expired')"><span>أدوية منتهية الصلاحية</span><strong style="color:#dc2626;">${st.expired.length}</strong></div>
+        <div class="kpi clickable" style="border-right-color:#d97706;" onclick="openManagerDetail('nearexp')"><span>قريبة الانتهاء (${st.alertDays} يوم)</span><strong style="color:#b45309;">${st.nearExp.length}</strong></div>
+        <div class="kpi clickable" onclick="openManagerDetail('nearlow')"><span>قريبة من النفاد</span><strong>${st.nearLow.length}</strong></div>
+        <div class="kpi clickable" onclick="openManagerDetail('issues')"><span>مشكلات مفتوحة</span><strong style="color:var(--danger);">${openIssues.length}</strong></div>
+        <div class="kpi clickable" onclick="openManagerDetail('pos')"><span>طلبات شراء معلقة</span><strong>${pendingPOs.length}</strong></div>
+        <div class="kpi clickable" onclick="openManagerDetail('reports')"><span>تقارير الطلبيات اليوم</span><strong>${todayReps.length}</strong></div>
+        <div class="kpi clickable" onclick="openManagerDetail('mgr_issues')"><span>مشكلات تحتاج موافقتك</span><strong style="color:var(--warn);">${mgrIssues.length}</strong></div>
         <div class="kpi"><span>إجمالي الصناديق</span><strong>${fmtYER(totalBoxes)}</strong></div>
-        <div class="kpi"><span>طلبات بانتظار الاعتماد</span><strong>${pendingPOs.length}</strong></div>
-        <div class="kpi"><span>الأصناف الناقصة</span><strong style="color:var(--danger);">${lowMeds.length}</strong></div>
         <div class="kpi"><span>إجمالي العجز</span><strong style="color:var(--warn);">${fmtYER(totalShortage)}</strong></div>
-        <div class="kpi"><span>تقارير الطلبيات اليوم</span><strong>${todayReps.length}</strong></div>
       `;
 
       document.getElementById("clerkFollowupBox").innerHTML = clerkReps.map(r => {
@@ -951,7 +1076,11 @@
             <strong>#${c.id} — ${escapeHtml(b ? b.name : 'صندوق')} (${escapeHtml(w ? w.full_name : '')})</strong>
             <span class="badge ${c.status === 'CLOSED' ? 'b-ok' : 'b-warn'}">${escapeHtml(c.status)}</span>
           </div>
-          <div style="font-size:0.8rem;color:var(--muted);">المعلن: ${fmtYER(c.declared_cash_amount)} | المعدود: ${c.counted_cash_amount != null ? fmtYER(c.counted_cash_amount) : '—'} | الفرق: ${c.difference_amount != null ? fmtYER(c.difference_amount) : '—'}</div>
+          <div style="font-size:0.8rem;color:var(--muted);">المعلن: ${fmtYER(c.declared_cash_amount)} | المعدود: ${c.counted_cash_amount != null ? fmtYER(c.counted_cash_amount) : '—'} | الفرق: ${c.difference_amount != null ? fmtYER(c.difference_amount) : '—'} | اعتماد المدير: ${escapeHtml(c.manager_approval_status || 'PENDING')}</div>
+          ${isManager() ? `<div class="actions-row">
+            <button class="btn btn-accent btn-sm" onclick="reviewClosing(${c.id},'APPROVED')">✅ اعتماد التصفية</button>
+            <button class="btn btn-danger btn-sm" onclick="reviewClosing(${c.id},'REJECTED')">❌ رفض التصفية</button>
+          </div>` : ""}
         </div>`;
       }).join("") || "<p>لا توجد عمليات إقفال بعد.</p>";
     }
@@ -1093,7 +1222,7 @@
       document.getElementById("workerHistory").innerHTML = hist.map(c => `<div class="item-row">#${c.id} — المعلن: ${fmtYER(c.declared_cash_amount)} — الحالة: <span class="badge b-info">${escapeHtml(c.status)}</span></div>`).join("") || "<p>لا يوجد سجل</p>";
     }
 
-    async function submitClosing() {
+    async function submitClosing() { return runSafeAction('subClose', async () => {
       const boxId = Number(document.getElementById("wBox").value);
       const decl = parseInt(document.getElementById("wDecl").value, 10);
       if (!boxId || isNaN(decl)) return alert("اختر الصندوق وأدخل المبلغ المعلن");
@@ -1102,8 +1231,7 @@
         body: JSON.stringify({ cashbox_id: boxId, worker_id: USER.id, opening_balance: parseInt(document.getElementById("wOpen").value||"0",10), declared_cash_amount: decl, expenses_amount: parseInt(document.getElementById("wExp").value||"0",10), worker_notes: document.getElementById("wNotes").value.trim(), status: "PENDING_COUNT" })
       });
       document.getElementById("wDecl").value = "";
-      alert("✅ تم إرسال إقفال الوردية للمحاسب");
-      loadWorker();
+      await loadWorker(); }, 'تم إرسال إقفال الوردية');
     }
 
     let ACTIVE_LOCK_ID = null;
@@ -1122,7 +1250,7 @@
       document.getElementById("lockOut").classList.add("hidden");
       document.getElementById("lockCard").classList.remove("hidden");
     }
-    async function lockCount() {
+    async function lockCount() { return runSafeAction('lockCnt', async () => {
       const counted = parseInt(document.getElementById("aCounted").value, 10);
       if (isNaN(counted)) return alert("أدخل المبلغ المعدود");
       const res = await sbFetch("rpc/nabdh_lock_count", {
@@ -1132,7 +1260,7 @@
       const out = document.getElementById("lockOut");
       out.textContent = `✅ النتيجة: ${res.result_type} | الفرق: ${fmtYER(res.difference_amount)}`;
       out.classList.remove("hidden");
-      loadAccountant();
+      await loadAccountant(); }, 'تم تثبيت العد الفعلي');
     }
 
     // ==================== 5. INVENTORY, BARCODE & STOCKTAKE ====================
@@ -1151,7 +1279,7 @@
         </div>`).join("") || "<p>لا توجد محاضر جرد بعد.</p>";
     }
 
-    async function saveMedicine() {
+    async function saveMedicine() { return runSafeAction('saveMed', async () => {
       const name = document.getElementById("mName").value.trim();
       if (!name) return alert("أدخل اسم الدواء");
       const body = {
@@ -1168,8 +1296,7 @@
       };
       await sbFetch("nabdh_medicines", { method: "POST", body: JSON.stringify(body) });
       document.getElementById("mName").value = ""; document.getElementById("mBarcode").value = "";
-      alert("✅ تم حفظ الصنف في المخزون");
-      loadInventory();
+      await loadInventory(); }, 'تم حفظ الصنف في المخزون');
     }
 
     function renderMedicinesList() {
@@ -1182,6 +1309,10 @@
             <span class="badge ${m.current_qty <= m.min_qty ? 'b-danger' : 'b-ok'}">الكمية: ${m.current_qty} (أدنى: ${m.min_qty})</span>
           </div>
           <div style="font-size:0.78rem;color:var(--muted);">باركود: ${escapeHtml(m.barcode||'—')} | شراء: ${fmtYER(m.buy_price)} | بيع: ${fmtYER(m.sell_price)} | صلاحية: ${escapeHtml(m.expiry_date||'—')} | ${escapeHtml(m.storage_location||'')}</div>
+          <div class="actions-row">
+            <button class="btn btn-outline btn-sm" onclick="openBatchesModal(${m.id})">📦 التشغيلات (FEFO)</button>
+            ${(isManager() || hasPerm("manage_inventory")) ? `<button class="btn btn-outline btn-sm" onclick="editMedicineModal(${m.id})">✏️ تعديل الصنف</button>` : ""}
+          </div>
         </div>`).join("") || "<p>لا توجد أصناف مسجلة بعد.</p>";
     }
 
@@ -1195,7 +1326,7 @@
         </div>`).join("") || "<p>أضف أصنافاً أولاً لإجراء الجرد.</p>";
     }
 
-    async function saveStocktake() {
+    async function saveStocktake() { return runSafeAction('saveSt', async () => {
       const title = document.getElementById("stTitle").value.trim() || ("محضر جرد " + new Date().toISOString().slice(0,10));
       const items = [...document.querySelectorAll(".st-qty-inp")].map(el => ({
         medicine_id: Number(el.dataset.id), name: el.dataset.name,
@@ -1203,11 +1334,10 @@
         diff: parseInt(el.value||"0",10) - Number(el.dataset.sys)
       }));
       await sbFetch("nabdh_stocktakes", { method: "POST", body: JSON.stringify({ title, items, created_by: USER.id }) });
-      alert("✅ تم حفظ محضر الجرد للمراجعة والاعتماد");
-      loadInventory();
+      await loadInventory(); }, 'تم حفظ محضر الجرد');
     }
 
-    async function approveStocktake(id) {
+    async function approveStocktake(id) { return runSafeAction('appSt_'+id, async () => {
       const rows = await sbFetch(`nabdh_stocktakes?id=eq.${id}`);
       const st = rows[0];
       for (const it of (st.items || [])) {
@@ -1217,8 +1347,7 @@
         }
       }
       await sbFetch(`nabdh_stocktakes?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ status: "APPROVED", approved_by: USER.id, approved_at: new Date().toISOString() }) });
-      alert("✅ تم اعتماد الجرد وتسوية كميات المخزون");
-      loadInventory();
+      await loadInventory(); }, 'تم اعتماد الجرد وتسوية المخزون');
     }
 
     function renderInvAlerts() {
@@ -1305,7 +1434,10 @@
         <div class="item-row">
           <div class="flex-between"><strong>${escapeHtml(s.name)}</strong><span class="badge b-warn">المستحق: ${fmtYER(s.balance_due)}</span></div>
           <div style="font-size:0.78rem;color:var(--muted);">هاتف: ${escapeHtml(s.phone||'—')} | المندوب: ${escapeHtml(s.contact_person||'—')}</div>
-          <div class="actions-row"><button class="btn btn-outline btn-sm" onclick="paySupplier(${s.id}, '${escapeHtml(s.name)}')">تسجيل دفعة</button></div>
+          <div class="actions-row">
+            <button class="btn btn-outline btn-sm" onclick="paySupplier(${s.id}, '${escapeHtml(s.name)}')">تسجيل دفعة</button>
+            ${(isManager() || hasPerm("manage_suppliers")) ? `<button class="btn btn-outline btn-sm" onclick="editSupplierModal(${s.id})">✏️ تعديل المورد</button>` : ""}
+          </div>
         </div>`).join("") || "<p>لا يوجد موردون بعد.</p>";
 
       document.getElementById("shortagesList").innerHTML = shortages.map(s => `
@@ -1314,6 +1446,9 @@
           <div style="font-size:0.8rem;color:var(--muted);">مطلوب: ${s.required_quantity} | متوفر: ${s.available_quantity}</div>
         </div>`).join("") || "<p>لا توجد نواقص</p>";
 
+      ALL_TASKS = tasks;
+      renderOrderClerkSmartDashboard(pos, tasks, shortages);
+      renderPharmacyIssues();
       document.getElementById("clerkReportsArchive").innerHTML = reps.map(r => `
         <div class="item-row">
           <div class="flex-between"><strong>${escapeHtml(r.work_date)} — ${escapeHtml(r.clerk_name)}</strong><span class="badge b-ok">${escapeHtml(r.status)}</span></div>
@@ -1363,10 +1498,10 @@
       loadOrdersTab();
     }
 
-    async function updatePoStatus(poId, status) {
+    async function updatePoStatus(poId, status) { return runSafeAction('poSt_'+poId, async () => {
       if (USER.role === "ORDER_CLERK" && status === "معتمد") return alert("❌ لا يحق لعامل الطلبيات اعتماد طلبه بنفسه");
       await sbFetch(`nabdh_purchase_orders?id=eq.${poId}`, { method: "PATCH", body: JSON.stringify({ status, approved_by: status === "معتمد" ? USER.id : null, updated_at: new Date().toISOString() }) });
-      loadOrdersTab();
+      await loadOrdersTab(); }, 'تم تحديث حالة الطلب');
     }
 
     async function openReceivePoModal(poId) {
@@ -1382,7 +1517,7 @@
       `);
     }
 
-    async function confirmReceivePo(poId) {
+    async function confirmReceivePo(poId) { return runSafeAction('rcvPo_'+poId, async () => {
       let allDone = true, receivedVal = 0;
       for (const el of document.querySelectorAll(".rcv-inp")) {
         const addQty = parseInt(el.value || "0", 10);
@@ -1402,37 +1537,33 @@
       }
       await sbFetch(`nabdh_purchase_orders?id=eq.${poId}`, { method: "PATCH", body: JSON.stringify({ status: allDone ? "مكتمل" : "مستلم جزئياً", total_received_value: receivedVal, updated_at: new Date().toISOString() }) });
       closeModal();
-      alert("✅ تم تسجيل الاستلام الفعلي وتحديث المخزون");
-      loadOrdersTab();
+      await loadOrdersTab(); }, 'تم تسجيل الاستلام الفعلي وتحديث المخزون');
     }
 
-    async function saveSupplier() {
+    async function saveSupplier() { return runSafeAction('saveSup', async () => {
       const name = document.getElementById("supName").value.trim();
       if (!name) return alert("أدخل اسم المورد");
       await sbFetch("nabdh_suppliers", { method: "POST", body: JSON.stringify({ name, phone: document.getElementById("supPhone").value.trim(), contact_person: document.getElementById("supContact").value.trim(), address: document.getElementById("supAddr").value.trim() }) });
       document.getElementById("supName").value = "";
-      alert("✅ تم حفظ المورد");
-      loadOrdersTab();
+      await loadOrdersTab(); }, 'تم حفظ المورد');
     }
 
-    async function paySupplier(supId, supName) {
+    async function paySupplier(supId, supName) { return runSafeAction('paySup_'+supId, async () => {
       const amt = parseInt(prompt(`أدخل مبلغ الدفعة للمورد (${supName}) بالريال اليمني:`) || "0", 10);
       if (!amt || amt <= 0) return;
       await sbFetch("nabdh_supplier_payments", { method: "POST", body: JSON.stringify({ supplier_id: supId, amount: amt, paid_by: USER.id, notes: "دفعة للمورد" }) });
       const sup = ALL_SUPPLIERS.find(s => s.id === supId);
       if (sup) await sbFetch(`nabdh_suppliers?id=eq.${supId}`, { method: "PATCH", body: JSON.stringify({ balance_due: Math.max(0, (sup.balance_due||0) - amt) }) });
-      alert("✅ تم تسجيل الدفعة");
-      loadOrdersTab();
+      await loadOrdersTab(); }, 'تم تسجيل الدفعة للمورد');
     }
 
-    async function createShortage() {
+    async function createShortage() { return runSafeAction('addShort', async () => {
       const med = document.getElementById("sMed").value.trim();
       const req = parseInt(document.getElementById("sReq").value, 10);
       if (!med || !req) return alert("أدخل اسم الدواء والكمية");
       await sbFetch("nabdh_shortages", { method: "POST", body: JSON.stringify({ reported_by: USER.id, medicine_name: med, required_quantity: req, available_quantity: parseInt(document.getElementById("sAvail").value||"0",10), notes: document.getElementById("sNotes").value.trim() }) });
       document.getElementById("sMed").value = "";
-      alert("✅ تم تسجيل النقص");
-      loadOrdersTab();
+      await loadOrdersTab(); }, 'تم تسجيل النقص');
     }
 
     // ==================== MANDATORY ORDER CLERK END-OF-WORK REPORT ====================
@@ -1476,6 +1607,9 @@
         <label>مشكلات الموردين والأصناف غير المتوفرة</label><input id="crSupIssues" />
         <label>اختلاف الأسعار أو أي مشكلة أثناء العمل</label><input id="crPriceDiff" />
         <label>اقتراحاتك للمدير</label><input id="crSuggestions" />
+        <label>📷 إرفاق صور للمشكلات أو الأدوية أو الفواتير (اختياري)</label>
+        <input id="crPhotoInput" type="file" accept="image/*" multiple onchange="onClerkReportPhotosPicked(event)" />
+        <div id="crPhotoStatus" style="font-size:0.78rem;color:var(--accent);margin-top:4px;"></div>
         <button class="btn btn-danger btn-block" style="margin-top:12px;" id="submitClerkRepBtn" onclick="submitMandatoryClerkReport(${remShortagesCount}, ${nearLow.length}, ${todayOrdered}, ${todayReceived}, ${incompletePOs.length})">إرسال التقرير وإنهاء العمل</button>
       `);
     }
@@ -1515,6 +1649,7 @@
           price_diff: document.getElementById("crPriceDiff").value.trim(),
           suggestions: document.getElementById("crSuggestions").value.trim()
         },
+        attachments: PENDING_REPORT_PHOTOS,
         counts_summary: { remaining_shortages: remShortages, near_low: nearLowCnt, ordered: orderedCnt, received: receivedCnt, incomplete: incompleteCnt }
       };
 
@@ -1698,10 +1833,10 @@
       if (!LAST_REPORT_ROWS.length) return alert("اعرض التقرير أولاً");
       downloadCSV(`nabdh_report_${Date.now()}.csv`, LAST_REPORT_ROWS);
     }
-    async function saveCurrentReport() {
+    async function saveCurrentReport() { return runSafeAction('saveRep', async () => {
       if (!LAST_REPORT_ROWS.length) return alert("اعرض التقرير أولاً");
       await sbFetch("nabdh_saved_reports", { method: "POST", body: JSON.stringify({ report_type: document.getElementById("repType").value, title: LAST_REPORT_TITLE, summary: { rows: LAST_REPORT_ROWS.length - 1 }, created_by: USER.id }) });
-      alert("✅ تم حفظ التقرير في قاعدة البيانات");
+      }, 'تم حفظ التقرير');
     }
     function shareReportWhatsApp() {
       if (!LAST_REPORT_ROWS.length) return alert("اعرض التقرير أولاً");
@@ -1892,13 +2027,11 @@
     }
 
     async function togglePinMsg(id, val) {
-      await sbFetch(`nabdh_messages?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ is_pinned: val }) });
-      loadChatMessages(false);
+      return runSafeAction('pinMsg_'+id, async () => { await sbFetch(`nabdh_messages?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ is_pinned: val }) }); await loadChatMessages(false); }, val ? 'تم تثبيت الرسالة' : 'تم إلغاء التثبيت');
     }
     async function deleteChatMsg(id) {
       if (!confirm("حذف الرسالة؟")) return;
-      await sbFetch(`nabdh_messages?id=eq.${id}`, { method: "DELETE" });
-      loadChatMessages(false);
+      return runSafeAction('delMsg_'+id, async () => { await sbFetch(`nabdh_messages?id=eq.${id}`, { method: "DELETE" }); await loadChatMessages(false); }, 'تم حذف الرسالة');
     }
     function openCreateGroupModal() {
       openModal("إنشاء مجموعة محادثة", `
@@ -1907,11 +2040,11 @@
         <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="createChatGroup()">إنشاء المجموعة</button>
       `);
     }
-    async function createChatGroup() {
+    async function createChatGroup() { return runSafeAction('mkGrp', async () => {
       const name = document.getElementById("ngName").value.trim();
       if (!name) return;
       await sbFetch("nabdh_chat_groups", { method: "POST", body: JSON.stringify({ name, admin_user_id: USER.id, is_announcement_only: document.getElementById("ngAnn").checked }) });
-      closeModal(); openChatTab();
+      closeModal(); await openChatTab(); }, 'تم إنشاء المجموعة');
     }
 
     async function checkIncomingChatAlert() {
@@ -1944,21 +2077,35 @@
           </div>` : '<small style="color:var(--accent);">المدير العام الرئيسي (محمي)</small>'}
         </div>`).join("");
 
-      document.getElementById("rolesList").innerHTML = ALL_ROLES.map(r => `<div class="item-row"><strong>${escapeHtml(r.name_ar)}</strong> (${escapeHtml(r.code)})</div>`).join("");
+      document.getElementById("rolesList").innerHTML = ALL_ROLES.map(r => `<div class="item-row flex-between"><span><strong>${escapeHtml(r.name_ar)}</strong> (${escapeHtml(r.code)})</span>${r.code !== 'MANAGER' ? `<button class="btn btn-outline btn-sm" onclick="editRoleModal('${escapeHtml(r.code)}')">✏️ تعديل الصلاحيات</button>` : '<span class="badge b-ok">صلاحية كاملة</span>'}</div>`).join("");
       document.getElementById("bWorker").innerHTML = `<option value="">بدون</option>` + ALL_USERS.map(u => `<option value="${u.id}">${escapeHtml(u.full_name)}</option>`).join("");
-      document.getElementById("cashboxesList").innerHTML = ALL_BOXES.map(b => `<div class="item-row flex-between"><span><strong>${escapeHtml(b.box_number)}</strong> — ${escapeHtml(b.name)} (${fmtYER(b.current_balance)})</span><button class="btn btn-danger btn-sm" onclick="deleteBox(${b.id})">حذف</button></div>`).join("");
+      document.getElementById("cashboxesList").innerHTML = ALL_BOXES.map(b => `
+        <div class="item-row">
+          <div class="flex-between"><strong>${escapeHtml(b.box_number)} — ${escapeHtml(b.name)}</strong><span class="badge ${b.is_open === false ? 'b-danger' : 'b-ok'}">${b.is_open === false ? 'مغلق' : 'مفتوح'}</span></div>
+          <div style="font-size:0.78rem;color:var(--muted);">الرصيد: ${fmtYER(b.current_balance)}</div>
+          <div class="actions-row">
+            <button class="btn btn-outline btn-sm" onclick="editBoxModal(${b.id})">✏️ تعديل</button>
+            <button class="btn btn-warn btn-sm" onclick="toggleCashboxOpenClose(${b.id}, ${b.is_open === false ? 'true' : 'false'})">${b.is_open === false ? '🔓 فتح الصندوق' : '🔒 إغلاق الصندوق'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteBox(${b.id})">🗑️ حذف</button>
+          </div>
+        </div>`).join("");
+      if (document.getElementById("setPharmName")) {
+        document.getElementById("setPharmName").value = PHARM_SETTINGS.name || "صيدلية نبض";
+        document.getElementById("setExpDays").value = String(PHARM_SETTINGS.expiry_alert_days || 60);
+        document.getElementById("setAiEnabled").value = String(PHARM_SETTINGS.ai_enabled !== false);
+      }
       document.getElementById("branchesList").innerHTML = ALL_BRANCHES.map(br => `<div class="item-row">${escapeHtml(br.code)} — ${escapeHtml(br.name)}</div>`).join("");
       document.getElementById("tAssignee").innerHTML = ALL_USERS.map(u => `<option value="${u.id}">${escapeHtml(u.full_name)} (${u.role})</option>`).join("");
       document.getElementById("bcTarget").innerHTML = `<option value="ALL">جميع الموظفين</option>` + ALL_USERS.map(u => `<option value="${u.id}">${escapeHtml(u.full_name)}</option>`).join("");
       loadAuditLogs();
     }
 
-    async function createUser() {
+    async function createUser() { return runSafeAction('createUser', async () => {
       const full_name = document.getElementById("uName").value.trim(), phone = document.getElementById("uPhone").value.trim(), password = document.getElementById("uPass").value, role = document.getElementById("uRole").value;
       if (!full_name || !phone || !password) return alert("أكمل جميع الحقول");
       await sbFetch("rpc/nabdh_create_user", { method: "POST", body: JSON.stringify({ p_actor_id: USER.id, p_full_name: full_name, p_phone: phone, p_password: password, p_role: role }) });
       document.getElementById("uName").value = ""; document.getElementById("uPhone").value = ""; document.getElementById("uPass").value = "";
-      alert("✅ تم إنشاء المستخدم"); loadAdmin();
+      await loadAdmin(); }, 'تم إنشاء المستخدم بنجاح');
     }
     function editUserModal(uid) {
       const u = ALL_USERS.find(x => x.id === uid); if (!u) return;
@@ -1970,42 +2117,53 @@
         <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="saveUserEdit(${uid})">حفظ التعديلات</button>
       `);
     }
-    async function saveUserEdit(uid) {
+    async function saveUserEdit(uid) { return runSafeAction('saveUser_'+uid, async () => {
       await sbFetch("rpc/nabdh_update_user", { method: "POST", body: JSON.stringify({ p_actor_id: USER.id, p_user_id: uid, p_full_name: document.getElementById("euName").value.trim(), p_phone: document.getElementById("euPhone").value.trim(), p_role: document.getElementById("euRole").value, p_new_password: document.getElementById("euPass").value || null }) });
-      closeModal(); loadAdmin();
+      closeModal(); await loadAdmin(); }, 'تم تحديث بيانات المستخدم');
     }
-    async function toggleUserActive(uid, val) { await sbFetch(`nabdh_users?id=eq.${uid}`, { method: "PATCH", body: JSON.stringify({ is_active: val }) }); loadAdmin(); }
+    async function toggleUserActive(uid, val) { return runSafeAction('togUsr_'+uid, async () => { await sbFetch(`nabdh_users?id=eq.${uid}`, { method: "PATCH", body: JSON.stringify({ is_active: val }) }); await loadAdmin(); }, 'تم تحديث حالة الحساب'); }
     async function deleteUser(uid) {
       if (!confirm("حذف هذا المستخدم؟")) return;
-      await sbFetch("rpc/nabdh_delete_user", { method: "POST", body: JSON.stringify({ p_actor_id: USER.id, p_user_id: uid }) });
-      loadAdmin();
+      return runSafeAction('delUsr_'+uid, async () => {
+        await sbFetch("rpc/nabdh_delete_user", { method: "POST", body: JSON.stringify({ p_actor_id: USER.id, p_user_id: uid }) });
+        await loadAdmin();
+      }, 'تم حذف المستخدم');
     }
-    async function createCustomRole() {
+    async function createCustomRole() { return runSafeAction('createRole', async () => {
       const code = document.getElementById("rCode").value.trim().toUpperCase(), name_ar = document.getElementById("rName").value.trim();
       if (!code || !name_ar) return alert("أدخل الرمز والاسم");
       const perms = {}; document.querySelectorAll(".rp-chk:checked").forEach(c => perms[c.value] = true);
       await sbFetch("nabdh_roles", { method: "POST", body: JSON.stringify({ code, name_ar, is_system: false, permissions: perms }) });
-      alert("✅ تم إنشاء الدور المخصص"); loadAdmin();
+      await loadAdmin(); }, 'تم إنشاء الدور المخصص');
     }
     async function createCashbox() {
-      await sbFetch("nabdh_cashboxes", { method: "POST", body: JSON.stringify({ box_number: document.getElementById("bNum").value.trim(), name: document.getElementById("bName").value.trim(), assigned_worker_id: document.getElementById("bWorker").value ? Number(document.getElementById("bWorker").value) : null }) });
-      loadAdmin();
+      return runSafeAction('createBox', async () => {
+        await sbFetch("nabdh_cashboxes", { method: "POST", body: JSON.stringify({ box_number: document.getElementById("bNum").value.trim(), name: document.getElementById("bName").value.trim(), assigned_worker_id: document.getElementById("bWorker").value ? Number(document.getElementById("bWorker").value) : null }) });
+        await loadAdmin();
+      }, 'تم حفظ الصندوق');
     }
-    async function deleteBox(id) { if (!confirm("حذف الصندوق؟")) return; await sbFetch(`nabdh_cashboxes?id=eq.${id}`, { method: "DELETE" }); loadAdmin(); }
+    async function deleteBox(id) { if (!confirm("حذف الصندوق؟")) return; return runSafeAction('delBox_'+id, async () => { await sbFetch(`nabdh_cashboxes?id=eq.${id}`, { method: "DELETE" }); await loadAdmin(); }, 'تم حذف الصندوق'); }
     async function createBranch() {
-      await sbFetch("nabdh_branches", { method: "POST", body: JSON.stringify({ code: document.getElementById("brCode").value.trim(), name: document.getElementById("brName").value.trim() }) });
-      loadAdmin();
+      return runSafeAction('createBr', async () => {
+        await sbFetch("nabdh_branches", { method: "POST", body: JSON.stringify({ code: document.getElementById("brCode").value.trim(), name: document.getElementById("brName").value.trim() }) });
+        await loadAdmin();
+      }, 'تمت إضافة الفرع');
     }
     async function assignClerkTask() {
-      await sbFetch("nabdh_clerk_tasks", { method: "POST", body: JSON.stringify({ assigned_to: Number(document.getElementById("tAssignee").value), assigned_by: USER.id, title: document.getElementById("tTitle").value.trim(), details: document.getElementById("tDetails").value.trim() }) });
-      alert("✅ تم إرسال المهمة لعامل الطلبيات");
+      return runSafeAction('assignTask', async () => {
+        const toId = Number(document.getElementById("tAssignee").value), title = document.getElementById("tTitle").value.trim();
+        if (!title) throw new Error("أدخل عنوان المهمة");
+        await sbFetch("nabdh_clerk_tasks", { method: "POST", body: JSON.stringify({ assigned_to: toId, assigned_by: USER.id, title, details: document.getElementById("tDetails").value.trim() }) });
+        await sbFetch("nabdh_notifications", { method: "POST", body: JSON.stringify({ recipient_id: toId, title: "مهمة جديدة من المدير", body: title }) }).catch(() => {});
+        document.getElementById("tTitle").value = "";
+      }, 'تم إرسال المهمة وإشعار الموظف');
     }
-    async function sendBroadcastNotif() {
+    async function sendBroadcastNotif() { return runSafeAction('broadcast', async () => {
       const target = document.getElementById("bcTarget").value, title = document.getElementById("bcTitle").value.trim(), body = document.getElementById("bcBody").value.trim();
       if (!title || !body) return alert("أدخل العنوان والنص");
       const recipients = target === "ALL" ? ALL_USERS : ALL_USERS.filter(u => u.id === Number(target));
       for (const r of recipients) await sbFetch("nabdh_notifications", { method: "POST", body: JSON.stringify({ recipient_id: r.id, title, body }) });
-      alert(`✅ تم إرسال الإشعار لـ ${recipients.length} موظف`);
+      }, 'تم إرسال الإشعار للموظفين');
     }
 
     async function downloadFullBackup() {
@@ -2024,7 +2182,9 @@
         try {
           const parsed = JSON.parse(r.result);
           const count = Object.values(parsed.data || {}).reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0);
-          document.getElementById("backupStatus").textContent = `✅ ملف النسخة الاحتياطية سليم (${parsed.exported_at}) — يحتوي على ${count} سجل جاهز للاستعادة.`;
+          PENDING_RESTORE_DUMP = parsed;
+          document.getElementById("execRestoreBtn")?.classList.remove("hidden");
+          document.getElementById("backupStatus").textContent = `✅ ملف النسخة الاحتياطية سليم (${parsed.exported_at}) — يحتوي على ${count} سجل جاهز للاستعادة الفعلية.`;
         } catch { document.getElementById("backupStatus").textContent = "❌ ملف غير صالح"; }
       };
       r.readAsText(f);
@@ -2081,11 +2241,337 @@
       if (LATEST_CFG?.apk_url) window.open(LATEST_CFG.apk_url, "_blank");
       else location.reload(true);
     }
-    async function publishAppUpdate() {
+    async function publishAppUpdate() { return runSafeAction('pubUpd', async () => {
       const ver = document.getElementById("updVer").value.trim();
       if (!ver) return alert("أدخل رقم الإصدار");
       await sbFetch("nabdh_app_config?id=eq.1", { method: "PATCH", body: JSON.stringify({ latest_version: ver, apk_url: document.getElementById("updUrl").value.trim(), update_notes: document.getElementById("updNotes").value.trim(), bugfixes: document.getElementById("updFixes").value.trim(), sha256_hash: document.getElementById("updHash").value.trim(), target_role: document.getElementById("updTarget").value, updated_at: new Date().toISOString() }) });
-      alert("✅ تم نشر التحديث بنجاح!"); checkAppUpdate();
+      await checkAppUpdate(); }, 'تم نشر التحديث لجميع الأجهزة');
+    }
+
+
+    // ==================== V3.1 CRITICAL FIXES & SMART INVENTORY ENGINE ====================
+    function openManagerDetail(type) {
+      const st = getInventoryStatusLists();
+      let title = "", body = "";
+      if (type === "shortages") {
+        title = `الأصناف الناقصة (${st.shortages.length})`;
+        body = st.shortages.map(m => `<div class="item-row"><strong>${escapeHtml(m.name)}</strong> — حالي: ${m.current_qty} | أدنى: ${m.min_qty}</div>`).join("") || "<p>لا توجد نواقص</p>";
+      } else if (type === "expired") {
+        title = `الأدوية المنتهية الصلاحية (${st.expired.length})`;
+        body = st.expired.map(e => `<div class="expired-row"><strong>${escapeHtml(e.medicine.name)}</strong> (تشغيلة: ${escapeHtml(e.batch_number)}) — كمية: ${e.qty} | انتهى: ${e.expiry_date}</div>`).join("") || "<p>لا توجد أدوية منتهية</p>";
+      } else if (type === "nearexp") {
+        title = `الأدوية القريبة من الانتهاء خلال ${st.alertDays} يوماً (${st.nearExp.length})`;
+        body = st.nearExp.map(e => `<div class="item-row"><strong>${escapeHtml(e.medicine.name)}</strong> — متبقي ${e.daysLeft} يوم (${e.expiry_date}) | قيمة معرضة للخسارة: ${fmtYER(e.riskValue)}</div>`).join("") || "<p>لا توجد أصناف قريبة من الانتهاء</p>";
+      } else if (type === "nearlow") {
+        title = `الأصناف القريبة من النفاد (${st.nearLow.length})`;
+        body = st.nearLow.map(m => `<div class="item-row"><strong>${escapeHtml(m.name)}</strong> — حالي: ${m.current_qty} | استهلاك يومي تقديري: ${m.avg_daily_sales||1}</div>`).join("") || "<p>لا توجد أصناف</p>";
+      } else if (type === "issues" || type === "mgr_issues") {
+        const list = type === "mgr_issues" ? ALL_ISSUES.filter(i => i.status === "بانتظار المدير") : ALL_ISSUES.filter(i => !["تم الحل","مغلقة"].includes(i.status));
+        title = type === "mgr_issues" ? `مشكلات تحتاج موافقة المدير (${list.length})` : `المشكلات المفتوحة (${list.length})`;
+        body = list.map(i => `<div class="item-row"><strong>${escapeHtml(i.issue_type)} — ${escapeHtml(i.item_name||'عام')}</strong><br><small>${escapeHtml(i.description)} (${escapeHtml(i.status)})</small></div>`).join("") || "<p>لا توجد مشكلات</p>";
+      } else if (type === "pos") {
+        const list = ALL_POS.filter(p => ["جديد","قيد المراجعة"].includes(p.status));
+        title = `طلبات الشراء المعلقة (${list.length})`;
+        body = list.map(p => `<div class="item-row"><strong>${escapeHtml(p.po_number)}</strong> — ${escapeHtml(p.supplier_name||'')} — ${fmtYER(p.total_estimated)}</div>`).join("") || "<p>لا توجد طلبات معلقة</p>";
+      } else if (type === "reports") {
+        title = `تقارير عامل الطلبيات (${ALL_CLERK_REPS.length})`;
+        body = ALL_CLERK_REPS.map(r => `<div class="item-row"><strong>${escapeHtml(r.clerk_name)} (${escapeHtml(r.work_date)})</strong> — الحالة: ${escapeHtml(r.status)}</div>`).join("") || "<p>لا توجد تقارير</p>";
+      }
+      openModal(title, body);
+    }
+
+    async function reviewClosing(id, status) {
+      await runSafeAction("revClose_" + id, async () => {
+        const note = status === "REJECTED" ? (prompt("سبب رفض التصفية:") || "مرفوضة للمراجعة") : "معتمدة من المدير العام";
+        await sbFetch(`nabdh_closings?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ manager_approval_status: status, manager_approval_note: note, approved_by: USER.id }) });
+        await sbFetch("nabdh_audit_logs", { method: "POST", body: JSON.stringify({ actor_id: USER.id, actor_role: USER.role, action: "CLOSING_" + status, entity_type: "CLOSING", entity_id: id, reason: note }) }).catch(() => {});
+        await loadDashboard();
+      }, status === "APPROVED" ? "تم اعتماد التصفية" : "تم رفض التصفية");
+    }
+
+    function editBoxModal(id) {
+      const b = ALL_BOXES.find(x => x.id === id); if (!b) return;
+      openModal(`تعديل الصندوق — ${b.box_number}`, `
+        <label>رقم الصندوق</label><input id="ebNum" value="${escapeHtml(b.box_number)}" />
+        <label>اسم الصندوق</label><input id="ebName" value="${escapeHtml(b.name)}" />
+        <label>الموظف المخصص</label><select id="ebWorker"><option value="">بدون</option>${ALL_USERS.map(u=>`<option value="${u.id}" ${u.id===b.assigned_worker_id?'selected':''}>${escapeHtml(u.full_name)}</option>`).join("")}</select>
+        <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="saveBoxEdit(${id})">حفظ التعديلات</button>
+      `);
+    }
+    async function saveBoxEdit(id) {
+      await runSafeAction("saveBox_" + id, async () => {
+        await sbFetch(`nabdh_cashboxes?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ box_number: document.getElementById("ebNum").value.trim(), name: document.getElementById("ebName").value.trim(), assigned_worker_id: document.getElementById("ebWorker").value ? Number(document.getElementById("ebWorker").value) : null }) });
+        closeModal(); await loadAdmin();
+      }, "تم تحديث بيانات الصندوق");
+    }
+    async function toggleCashboxOpenClose(id, openVal) {
+      await runSafeAction("togBox_" + id, async () => {
+        await sbFetch(`nabdh_cashboxes?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ is_open: openVal }) });
+        await loadAdmin();
+      }, openVal ? "تم فتح الصندوق" : "تم إغلاق الصندوق");
+    }
+
+    function editMedicineModal(id) {
+      const m = ALL_MEDS.find(x => x.id === id); if (!m) return;
+      openModal(`تعديل الصنف — ${m.name}`, `
+        <label>اسم الدواء</label><input id="emName" value="${escapeHtml(m.name)}" />
+        <label>الباركود</label><input id="emBarcode" value="${escapeHtml(m.barcode||'')}" />
+        <div class="grid-2">
+          <div><label>الكمية الحالية</label><input id="emQty" type="number" value="${m.current_qty}" /></div>
+          <div><label>الحد الأدنى</label><input id="emMin" type="number" value="${m.min_qty}" /></div>
+          <div><label>سعر الشراء</label><input id="emBuy" type="number" value="${m.buy_price}" /></div>
+          <div><label>سعر البيع</label><input id="emSell" type="number" value="${m.sell_price}" /></div>
+        </div>
+        <label>تاريخ الصلاحية العام</label><input id="emExp" type="date" value="${escapeHtml(m.expiry_date||'')}" />
+        <label>موقع التخزين</label><input id="emLoc" value="${escapeHtml(m.storage_location||'')}" />
+        <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="saveMedicineEdit(${id})">حفظ تعديل الصنف</button>
+      `);
+    }
+    async function saveMedicineEdit(id) {
+      await runSafeAction("saveMed_" + id, async () => {
+        await sbFetch(`nabdh_medicines?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({
+          name: document.getElementById("emName").value.trim(),
+          barcode: document.getElementById("emBarcode").value.trim() || null,
+          current_qty: parseInt(document.getElementById("emQty").value||"0",10),
+          min_qty: parseInt(document.getElementById("emMin").value||"5",10),
+          buy_price: parseInt(document.getElementById("emBuy").value||"0",10),
+          sell_price: parseInt(document.getElementById("emSell").value||"0",10),
+          expiry_date: document.getElementById("emExp").value || null,
+          storage_location: document.getElementById("emLoc").value.trim(),
+          updated_at: new Date().toISOString()
+        }) });
+        closeModal(); await loadInventory();
+      }, "تم تحديث بيانات الصنف");
+    }
+
+    function openBatchesModal(medId) {
+      const m = ALL_MEDS.find(x => x.id === medId); if (!m) return;
+      const batches = ALL_BATCHES.filter(b => b.medicine_id === medId).sort((a,b) => (a.expiry_date||"").localeCompare(b.expiry_date||""));
+      const today = new Date().toISOString().slice(0, 10);
+      openModal(`📦 تشغيلات الصنف (FEFO) — ${m.name}`, `
+        <div class="alert a-info" style="font-size:0.78rem;">مبدأ FEFO: التشغيلة الأقرب انتهاءً (غير المنتهية) تُصرف أولاً. التشغيلات المنتهية باللون الأحمر محظورة من البيع والصرف.</div>
+        ${batches.map(b => {
+          const isExp = b.expiry_date < today;
+          return `<div class="${isExp ? 'expired-row' : 'item-row'}">
+            <div class="flex-between"><strong>تشغيلة: ${escapeHtml(b.batch_number)}</strong><span class="badge ${isExp?'b-danger':'b-ok'}">${isExp ? 'منتهية الصلاحية' : 'صالحة'}</span></div>
+            <div style="font-size:0.78rem;">الكمية: ${b.quantity} | الانتهاء: ${b.expiry_date} | الموقع: ${escapeHtml(b.storage_location||'')} ${b.is_quarantined ? ' | 🔒 معزولة' : ''}</div>
+            ${isExp && !b.is_quarantined ? `<button class="btn btn-danger btn-sm" style="margin-top:6px;" onclick="quarantineBatch(${b.id},${medId})">عزل الدفعة المنتهية</button>` : ""}
+          </div>`;
+        }).join("") || "<p>لا توجد تشغيلات مسجلة لهذا الصنف بعد.</p>"}
+        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
+        <h4>+ إضافة تشغيلة جديدة</h4>
+        <div class="grid-2">
+          <div><label>رقم التشغيلة</label><input id="nbNum" placeholder="BATCH-01" /></div>
+          <div><label>تاريخ الانتهاء</label><input id="nbExp" type="date" /></div>
+          <div><label>الكمية</label><input id="nbQty" type="number" min="1" value="10" /></div>
+          <div><label>موقع التخزين</label><input id="nbLoc" value="${escapeHtml(m.storage_location||'الرف الرئيسي')}" /></div>
+        </div>
+        <button class="btn btn-accent btn-block" style="margin-top:8px;" onclick="addMedicineBatch(${medId})">حفظ التشغيلة</button>
+      `);
+    }
+    async function addMedicineBatch(medId) {
+      await runSafeAction("addBatch_" + medId, async () => {
+        const bn = document.getElementById("nbNum").value.trim(), exp = document.getElementById("nbExp").value, qty = parseInt(document.getElementById("nbQty").value||"0",10);
+        if (!bn || !exp || qty <= 0) throw new Error("أدخل رقم التشغيلة وتاريخ الانتهاء وكمية صحيحة");
+        await sbFetch("nabdh_medicine_batches", { method: "POST", body: JSON.stringify({ medicine_id: medId, batch_number: bn, expiry_date: exp, quantity: qty, storage_location: document.getElementById("nbLoc").value.trim() }) });
+        await loadCoreMetadata();
+        openBatchesModal(medId);
+      }, "تمت إضافة التشغيلة بنجاح");
+    }
+    async function quarantineBatch(batchId, medId) {
+      await runSafeAction("quar_" + batchId, async () => {
+        await sbFetch(`nabdh_medicine_batches?id=eq.${batchId}`, { method: "PATCH", body: JSON.stringify({ is_quarantined: true }) });
+        await loadCoreMetadata();
+        openBatchesModal(medId);
+      }, "تم عزل الدفعة المنتهية ومنع صرفها");
+    }
+
+    function editSupplierModal(id) {
+      const s = ALL_SUPPLIERS.find(x => x.id === id); if (!s) return;
+      openModal(`تعديل المورد — ${s.name}`, `
+        <label>الاسم</label><input id="esName" value="${escapeHtml(s.name)}" />
+        <label>الهاتف</label><input id="esPhone" value="${escapeHtml(s.phone||'')}" />
+        <label>المندوب</label><input id="esContact" value="${escapeHtml(s.contact_person||'')}" />
+        <label>العنوان</label><input id="esAddr" value="${escapeHtml(s.address||'')}" />
+        <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="saveSupplierEdit(${id})">حفظ تعديل المورد</button>
+      `);
+    }
+    async function saveSupplierEdit(id) {
+      await runSafeAction("saveSup_" + id, async () => {
+        await sbFetch(`nabdh_suppliers?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ name: document.getElementById("esName").value.trim(), phone: document.getElementById("esPhone").value.trim(), contact_person: document.getElementById("esContact").value.trim(), address: document.getElementById("esAddr").value.trim() }) });
+        closeModal(); await loadOrdersTab();
+      }, "تم تحديث بيانات المورد");
+    }
+
+    function editRoleModal(code) {
+      const r = ALL_ROLES.find(x => x.code === code); if (!r) return;
+      const cur = r.permissions || {};
+      openModal(`تعديل صلاحيات الدور — ${r.name_ar}`, `
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${PERM_CATALOG.map(([k,lbl]) => `<label style="display:flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" class="erp-chk" value="${k}" ${cur[k]?'checked':''} style="width:auto;" /> ${lbl}</label>`).join("")}
+        </div>
+        <button class="btn btn-accent btn-block" style="margin-top:12px;" onclick="saveRolePermissions('${escapeHtml(code)}')">حفظ الصلاحيات</button>
+      `);
+    }
+    async function saveRolePermissions(code) {
+      await runSafeAction("saveRole_" + code, async () => {
+        const perms = {};
+        document.querySelectorAll(".erp-chk:checked").forEach(c => perms[c.value] = true);
+        await sbFetch(`nabdh_roles?code=eq.${encodeURIComponent(code)}`, { method: "PATCH", body: JSON.stringify({ permissions: perms }) });
+        closeModal(); await loadAdmin();
+      }, "تم تحديث صلاحيات الدور");
+    }
+
+    async function savePharmacySettings() {
+      await runSafeAction("saveSet", async () => {
+        const customDays = parseInt(document.getElementById("setExpCustom").value || "0", 10);
+        const days = customDays > 0 ? customDays : parseInt(document.getElementById("setExpDays").value || "60", 10);
+        const val = { ...PHARM_SETTINGS, name: document.getElementById("setPharmName").value.trim() || "صيدلية نبض", expiry_alert_days: days, ai_enabled: document.getElementById("setAiEnabled").value === "true" };
+        await sbFetch("nabdh_settings?key=eq.pharmacy_profile", { method: "PATCH", body: JSON.stringify({ value: val, updated_at: new Date().toISOString() }) });
+        PHARM_SETTINGS = val;
+      }, "تم حفظ إعدادات الصيدلية والتنبيهات");
+    }
+
+    async function executeRestoreBackup() {
+      if (!PENDING_RESTORE_DUMP || !PENDING_RESTORE_DUMP.data) return alert("اختر ملف نسخة احتياطية أولاً");
+      if (!confirm("⚠️ هل أنت متأكد من استعادة البيانات من هذه النسخة الاحتياطية؟")) return;
+      await runSafeAction("execRestore", async () => {
+        const d = PENDING_RESTORE_DUMP.data;
+        let restored = 0;
+        for (const tbl of ["nabdh_suppliers","nabdh_medicines","nabdh_branches","nabdh_roles"]) {
+          if (Array.isArray(d[tbl]) && d[tbl].length) {
+            await sbFetch(tbl, { method: "POST", headers: { "Prefer": "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(d[tbl]) });
+            restored += d[tbl].length;
+          }
+        }
+        await sbFetch("nabdh_audit_logs", { method: "POST", body: JSON.stringify({ actor_id: USER.id, actor_role: USER.role, action: "BACKUP_RESTORED", entity_type: "SYSTEM", new_value: { restored_records: restored }, reason: "استعادة نسخة احتياطية" }) }).catch(() => {});
+        document.getElementById("backupStatus").textContent = `✅ تمت استعادة ${restored} سجل بنجاح.`;
+        await loadCoreMetadata();
+      }, "تمت استعادة النسخة الاحتياطية");
+    }
+
+    // ==================== ORDER CLERK 5-SECTION SMART DASHBOARD & PHARMACY ISSUES ====================
+    function renderOrderClerkSmartDashboard(pos, tasks, shortages) {
+      const st = getInventoryStatusLists();
+      const lbl = document.getElementById("clerkExpDaysLbl");
+      if (lbl) lbl.textContent = st.alertDays;
+
+      // Section 1: Shortages
+      document.getElementById("clerkSecShortages").innerHTML = st.shortages.map(m => {
+        const sup = ALL_SUPPLIERS.find(s => s.id === m.supplier_id);
+        return `<div class="item-row">
+          <div class="flex-between"><strong>${escapeHtml(m.name)}</strong><span class="badge b-danger">ناقص (${m.current_qty}/${m.min_qty})</span></div>
+          <div style="font-size:0.78rem;color:var(--muted);">باركود: ${escapeHtml(m.barcode||'—')} | المطلوب: ${Math.max(1,(m.max_qty||50)-m.current_qty)} | المورد: ${escapeHtml(sup?sup.name:'غير محدد')} | الشراء: ${fmtYER(m.buy_price)}</div>
+        </div>`;
+      }).join("") || '<p style="color:var(--ok);">✅ لا توجد أصناف ناقصة في المخزون.</p>';
+
+      // Section 2: Expired (RED)
+      document.getElementById("clerkSecExpired").innerHTML = st.expired.map(e => `
+        <div class="expired-row">
+          <div class="flex-between"><strong style="color:#b91c1c;">⛔ ${escapeHtml(e.medicine.name)}</strong><span class="badge b-danger">منتهي: ${e.expiry_date}</span></div>
+          <div style="font-size:0.78rem;color:#7f1d1d;">الكمية المنتهية: ${e.qty} | التشغيلة: ${escapeHtml(e.batch_number)} | الموقع: ${escapeHtml(e.location||'—')} | الإجراء: عزل فوري ومراجعة المدير</div>
+          ${e.batch_id && !e.is_quarantined ? `<button class="btn btn-danger btn-sm" style="margin-top:6px;" onclick="quarantineBatch(${e.batch_id},${e.medicine.id})">🔒 عزل الدفعة الآن</button>` : ""}
+        </div>`).join("") || '<p style="color:var(--ok);">✅ لا توجد أدوية منتهية الصلاحية في المخزون.</p>';
+
+      // Section 3: Near Expiry
+      document.getElementById("clerkSecNearExp").innerHTML = st.nearExp.map(e => `
+        <div class="item-row" style="border-right:4px solid #d97706;">
+          <div class="flex-between"><strong>${escapeHtml(e.medicine.name)} (${escapeHtml(e.batch_number)})</strong><span class="badge b-warn">متبقي ${e.daysLeft} يوم</span></div>
+          <div style="font-size:0.78rem;color:var(--muted);">الكمية: ${e.qty} | الانتهاء: ${e.expiry_date} | القيمة المعرضة للخسارة: <strong>${fmtYER(e.riskValue)}</strong></div>
+        </div>`).join("") || '<p style="color:var(--ok);">✅ لا توجد أدوية قريبة من انتهاء الصلاحية.</p>';
+
+      // Section 4: Near Low Stock (Estimates)
+      document.getElementById("clerkSecNearLow").innerHTML = st.nearLow.map(m => {
+        const avg = Math.max(0.5, Number(m.avg_daily_sales || 1));
+        const estDays = Math.round(m.current_qty / avg);
+        return `<div class="item-row">
+          <div class="flex-between"><strong>${escapeHtml(m.name)}</strong><span class="badge b-info">تقدير: ينفد خلال ~${estDays} يوم</span></div>
+          <div style="font-size:0.78rem;color:var(--muted);">الكمية الحالية: ${m.current_qty} | متوسط المبيعات اليومي (تقديري): ${avg} | الكمية المقترحة للطلب: ${Math.max(1,(m.max_qty||50)-m.current_qty)}</div>
+        </div>`;
+      }).join("") || "<p>لا توجد أصناف قريبة من النفاد حالياً.</p>";
+
+      // Daily Tasks Center
+      const autoTasks = [
+        ...(st.shortages.length ? [`طلب النواقص الحالية (${st.shortages.length} صنف)`] : []),
+        ...(st.expired.length ? [`عزل ومراجعة الأدوية المنتهية (${st.expired.length} دفعة)`] : []),
+        ...(st.nearExp.length ? [`متابعة الأدوية القريبة من الانتهاء (${st.nearExp.length} صنف)`] : [])
+      ];
+      document.getElementById("clerkTasksList").innerHTML =
+        autoTasks.map(t => `<div class="item-row" style="border-right:4px solid var(--accent);"><strong>مهمة تلقائية:</strong> ${escapeHtml(t)}</div>`).join("") +
+        tasks.map(t => `<div class="item-row">
+          <div class="flex-between"><strong>${escapeHtml(t.title)}</strong><span class="badge b-warn">${escapeHtml(t.status)}</span></div>
+          <div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(t.details||'')}</div>
+          <div class="actions-row"><button class="btn btn-accent btn-sm" onclick="completeClerkTask(${t.id})">✅ تحديث كمكتملة</button></div>
+        </div>`).join("") || "<p>لا توجد مهام معلقة اليوم.</p>";
+    }
+
+    async function completeClerkTask(id) {
+      await runSafeAction("compTask_" + id, async () => {
+        const note = prompt("ملاحظاتك حول تنفيذ المهمة (اختياري):") || "";
+        await sbFetch(`nabdh_clerk_tasks?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ status: "COMPLETED", notes: note, updated_at: new Date().toISOString() }) });
+        await loadOrdersTab();
+      }, "تم تحديث حالة المهمة");
+    }
+
+    async function scanAndSyncIssues() {
+      await runSafeAction("scanIssues", async () => {
+        await loadCoreMetadata();
+        const st = getInventoryStatusLists();
+        const detected = [];
+        st.expired.forEach(e => detected.push({ issue_key: `exp_${e.medicine.id}_${e.batch_number}`, issue_type: "دواء منتهي الصلاحية", medicine_id: e.medicine.id, item_name: e.medicine.name, description: `دفعة ${e.batch_number} منتهية بتاريخ ${e.expiry_date} (كمية ${e.qty})`, severity: "CRITICAL", suggested_action: "عزل فوري ومراجعة المدير" }));
+        st.shortages.forEach(m => detected.push({ issue_key: `low_${m.id}`, issue_type: m.current_qty === 0 ? "صنف غير متوفر" : "صنف ناقص", medicine_id: m.id, item_name: m.name, description: `الكمية الحالية ${m.current_qty} أقل من الحد الأدنى ${m.min_qty}`, severity: m.current_qty === 0 ? "HIGH" : "MEDIUM", suggested_action: "إنشاء طلب شراء" }));
+        ALL_MEDS.filter(m => !m.supplier_id).forEach(m => detected.push({ issue_key: `nosup_${m.id}`, issue_type: "صنف بدون مورد", medicine_id: m.id, item_name: m.name, description: "لم يتم ربط هذا الصنف بمورد محدد", severity: "LOW", suggested_action: "تعيين مورد للصنف" }));
+        ALL_MEDS.filter(m => !m.min_qty || m.min_qty <= 0).forEach(m => detected.push({ issue_key: `nomin_${m.id}`, issue_type: "صنف بدون حد أدنى", medicine_id: m.id, item_name: m.name, description: "الحد الأدنى غير مضبوط لهذا الصنف", severity: "LOW", suggested_action: "ضبط الحد الأدنى" }));
+        // Duplicate barcodes check
+        const bcMap = {};
+        ALL_MEDS.filter(m => m.barcode).forEach(m => { bcMap[m.barcode] = (bcMap[m.barcode] || 0) + 1; });
+        Object.entries(bcMap).filter(([,cnt]) => cnt > 1).forEach(([bc, cnt]) => detected.push({ issue_key: `dupbc_${bc}`, issue_type: "باركود مكرر", item_name: bc, description: `الباركود ${bc} مكرر في ${cnt} أصناف`, severity: "HIGH", suggested_action: "مراجعة وتصحيح الباركود" }));
+
+        if (detected.length) {
+          await sbFetch("nabdh_pharmacy_issues", { method: "POST", headers: { "Prefer": "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(detected) });
+        }
+        await loadCoreMetadata();
+        renderPharmacyIssues();
+      }, "تم فحص وتحديث سجل مشكلات الصيدلية");
+    }
+
+    function renderPharmacyIssues() {
+      const f = document.getElementById("issueStatusFilter")?.value || "";
+      const list = ALL_ISSUES.filter(i => !f || i.status === f);
+      document.getElementById("pharmacyIssuesList").innerHTML = list.map(i => `
+        <div class="${i.severity === 'CRITICAL' ? 'expired-row' : 'item-row'}">
+          <div class="flex-between">
+            <strong>${escapeHtml(i.issue_type)} — ${escapeHtml(i.item_name || 'عام')}</strong>
+            <span class="badge ${i.severity==='CRITICAL'?'b-danger':i.severity==='HIGH'?'b-warn':'b-info'}">${escapeHtml(i.status)} (${escapeHtml(i.severity)})</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);margin:4px 0;">${escapeHtml(i.description)} | المقترح: ${escapeHtml(i.suggested_action||'—')}</div>
+          <div class="actions-row">
+            <button class="btn btn-outline btn-sm" onclick="updateIssueStatus(${i.id},'قيد المعالجة')">قيد المعالجة</button>
+            <button class="btn btn-warn btn-sm" onclick="updateIssueStatus(${i.id},'بانتظار المدير')">رفع للمدير</button>
+            <button class="btn btn-accent btn-sm" onclick="updateIssueStatus(${i.id},'تم الحل')">تم الحل</button>
+            ${isManager() ? `<button class="btn btn-sm" onclick="updateIssueStatus(${i.id},'مغلقة')">إغلاق</button>` : ""}
+          </div>
+        </div>`).join("") || '<p style="color:var(--muted);">لا توجد مشكلات مسجلة — اضغط «فحص تلقائي للمشكلات» لتشغيل المسح.</p>';
+    }
+
+    async function updateIssueStatus(id, status) {
+      await runSafeAction("iss_" + id, async () => {
+        const note = prompt("ملاحظة المعالجة (اختياري):") || "";
+        await sbFetch(`nabdh_pharmacy_issues?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ status, resolution_notes: note, updated_at: new Date().toISOString() }) });
+        await loadCoreMetadata();
+        renderPharmacyIssues();
+      }, "تم تحديث حالة المشكلة");
+    }
+
+    async function onClerkReportPhotosPicked(ev) {
+      const files = [...(ev.target.files || [])].slice(0, 4);
+      PENDING_REPORT_PHOTOS = [];
+      for (const f of files) {
+        const dataUrl = await compressPhoto(f);
+        PENDING_REPORT_PHOTOS.push({ name: f.name, data: dataUrl });
+      }
+      const el = document.getElementById("crPhotoStatus");
+      if (el) el.textContent = `✅ تم إرفاق ${PENDING_REPORT_PHOTOS.length} صورة مضغوطة للتقرير`;
     }
 
     initApp();
