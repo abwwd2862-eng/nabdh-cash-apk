@@ -47,13 +47,57 @@ public class MainActivity extends AppCompatActivity {
         nm.notify((int) System.currentTimeMillis(), n);
       }
     }, "AndroidNotify");
+    wv.addJavascriptInterface(new Object() {
+      @JavascriptInterface public void downloadAndInstall(String apkUrl) {
+        try {
+          if (apkUrl == null || (!apkUrl.startsWith("http://") && !apkUrl.startsWith("https://"))) return;
+          if (!apkUrl.toLowerCase().endsWith(".apk")) {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)));
+            return;
+          }
+          android.app.DownloadManager dm = (android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+          java.io.File outFile = new java.io.File(getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS), "nabdh_update.apk");
+          if (outFile.exists()) outFile.delete();
+          android.app.DownloadManager.Request req = new android.app.DownloadManager.Request(Uri.parse(apkUrl));
+          req.setTitle("تحديث نظام نبض للأدوية");
+          req.setDescription("جاري تنزيل الإصدار الأحدث...");
+          req.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+          req.setDestinationUri(Uri.fromFile(outFile));
+          long dlId = dm.enqueue(req);
+          registerReceiver(new android.content.BroadcastReceiver() {
+            @Override public void onReceive(android.content.Context c, Intent i) {
+              if (i.getLongExtra(android.app.DownloadManager.EXTRA_DOWNLOAD_ID, -1) == dlId) {
+                try {
+                  Uri apkUri = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".provider", outFile);
+                  Intent inst = new Intent(Intent.ACTION_VIEW);
+                  inst.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                  inst.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                  startActivity(inst);
+                } catch (Exception ex) {
+                  startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)));
+                }
+              }
+            }
+          }, new android.content.IntentFilter(android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE), Build.VERSION.SDK_INT >= 33 ? RECEIVER_EXPORTED : 0);
+        } catch (Exception e) {
+          try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl))); } catch (Exception ignored) {}
+        }
+      }
+    }, "AndroidUpdater");
     wv.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
         String u = req.getUrl().toString();
-        if (u.startsWith("https://wa.me") || u.startsWith("whatsapp:") || u.contains("github.com")) {
-          startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
-          return true;
-        }
+        if (u.startsWith("file://")) return false;
+        try {
+          if (!u.startsWith("http://") && !u.startsWith("https://")) {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
+            return true;
+          }
+          if (u.startsWith("https://wa.me") || u.contains("github.com") || u.endsWith(".apk")) {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
+            return true;
+          }
+        } catch (Exception ignored) { return true; }
         return false;
       }
     });
