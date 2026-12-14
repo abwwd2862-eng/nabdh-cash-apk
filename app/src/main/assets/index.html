@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NABDH CASH PRO MAX — صيدلية نبض</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0b3b49" />
+  <meta name="theme-color" content="#9E2A1C" />
   <style>
     :root {
-      --primary: #0b3b49;
-      --primary-light: #155e75;
-      --accent: #0f766e;
+      --primary: #9E2A1C;
+      --primary-light: #D96B27;
+      --accent: #C8501A;
       --wa-green: #075e54;
       --wa-bubble: #dcf8c6;
       --danger: #dc2626;
       --warn: #d97706;
       --ok: #15803d;
-      --bg: #f1f5f9;
+      --bg: #FAF6F3;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #F0DCD1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
@@ -63,21 +63,21 @@
     .a-ok { background: #dcfce7; color: #166534; }
     .a-danger { background: #fee2e2; color: #991b1b; }
     .a-warn { background: #fef3c7; color: #92400e; }
-    .a-info { background: #e0f2fe; color: #075985; }
+    .a-info { background: #FFEDD5; color: #075985; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
     .b-ok { background: #dcfce7; color: #166534; }
     .b-warn { background: #fef3c7; color: #92400e; }
     .b-danger { background: #fee2e2; color: #991b1b; }
-    .b-info { background: #e0f2fe; color: #075985; }
+    .b-info { background: #FFEDD5; color: #075985; }
     .item-row { border: 1px solid var(--border); border-radius: 11px; padding: 10px; margin-bottom: 8px; background: #fafcff; }
     .subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
     .subtab { border: 1px solid var(--border); background: #fff; color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .subtab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 60; background: #fff; border-top: 1px solid var(--border); display: flex; overflow-x: auto; padding: 6px 4px; gap: 4px; box-shadow: 0 -2px 10px rgba(0,0,0,0.06); }
     .bottom-nav button { flex: 1; min-width: 64px; border: none; background: transparent; color: var(--muted); padding: 7px 4px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .bottom-nav button.active { background: #e0f2fe; color: var(--primary); }
+    .bottom-nav button.active { background: #FFEDD5; color: var(--primary); }
     .nav-dot { background: var(--danger); color: #fff; border-radius: 999px; padding: 1px 5px; font-size: 0.65rem; margin-right: 2px; }
-    .update-banner { background: linear-gradient(90deg, #059669, #0d9488); color: #fff; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .update-banner { background: linear-gradient(90deg, #C8501A, #D96B27); color: #fff; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .update-banner button { background: #fff; color: #065f46; border: none; border-radius: 8px; padding: 6px 11px; font-weight: 800; cursor: pointer; }
     .toast-notif { position: fixed; top: 62px; left: 12px; right: 12px; max-width: 520px; margin: 0 auto; z-index: 250; background: #0f172a; color: #fff; padding: 11px 14px; border-radius: 14px; border-right: 5px solid #10b981; box-shadow: 0 10px 25px rgba(0,0,0,0.28); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .modal-bg { position: fixed; inset: 0; z-index: 200; background: rgba(15,23,42,0.58); display: flex; align-items: center; justify-content: center; padding: 12px; }
@@ -102,7 +102,7 @@
     /* AI CHAT */
     .ai-box { max-height: 330px; overflow-y: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
     .ai-msg { padding: 9px 11px; border-radius: 10px; margin-bottom: 8px; font-size: 0.85rem; white-space: pre-wrap; line-height: 1.55; }
-    .ai-msg.user { background: #e0f2fe; color: #0c4a6e; }
+    .ai-msg.user { background: #FFEDD5; color: #0c4a6e; }
     .ai-msg.bot { background: #fff; border: 1px solid var(--border); color: var(--text); }
     table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 8px; }
     th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: right; }
@@ -117,7 +117,7 @@
   <div class="topbar">
     <div>
       <h1>NABDH CASH PRO MAX</h1>
-      <small id="topSub">نظام صيدلية نبض الشامل — v3.1.0</small>
+      <small id="topSub">نبض للأدوية — NABDH CASH PRO MAX v3.3.0</small>
     </div>
     <div id="topActions" class="top-btns hidden">
       <span id="syncPill" class="sync-pill">متصل</span>
@@ -136,7 +136,8 @@
   <!-- LOGIN -->
   <div id="loginView" class="container">
     <div class="card" style="max-width:420px;margin:28px auto;">
-      <h3 style="text-align:center;font-size:1.15rem;">تسجيل الدخول — NABDH CASH PRO MAX</h3>
+      <div style="text-align:center;margin-bottom:10px;"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAC6AeADASIAAhEBAxEB/8QAHQABAQABBQEBAAAAAAAAAAAAAAEFAwQGBwgCCf/EAFcQAAEDAwEFAwYJBwcICAcAAAEAAgMEBREGBxIhMUETUWEIcYGRlNIUFRYiMlJWodEXI0JTk7HBNDZUVYSSwjM1Q0ZidIKDJERFZHKisuImY2WFo7Ph/8QAGwEBAAIDAQEAAAAAAAAAAAAAAAECAwQFBgf/xAA5EQACAQMBBwEDCgYDAQAAAAAAAQIDBBESBRMhMUFRYVIUFRYGIlNicYGRocHhJTIzQrHwIyTR8f/aAAwDAQACEQMRAD8A9Z5ROiiElRAmECKmVEQFJ4J0UVCAImU8EJAVUCICoicUICdE6IEARFM8UJKiIgCFTCDKAqIg7kBjr5fLVZImS3SsZTh5wwEEud34A4rc2y4UdzomVtBUR1FO/wCi9h9Y8Cuo9tkvaaqhhyfzVI37ySuQbCps2K4UpP8Ak6oPGe5zR+C4lDakql9K2a4I7VbZcadhG5T4v9TsUqKlRds4pcooqOaEBEKiAo5oVBxVQYCIiAiqBPQgCcURAE4p1VQYHREKiElyohQIQUqKlRAFUQoAoqhQAIgQoMBFFUGB0RFEARE6oD4THHKnREBVeGFOiiElyqOamFQgI5AVSFCgKr0UB4J4IBngh5p0Q470IKiBEBFU6IgCKZVQE6qlRUISEQoEAwiJjPBCDonalUifXVfxyI9yIeho/FZ7YXUht1ulJn6cDJB/wuI/xLhuqnurtZ3Lszl0ta9jf726Fltj9V8H15BGTgVEMsR8+N7/AArwdpVxtLX3kz6Bd0M7L0doo71Qoi94fPyBUogQkIqiAiFCiAIiIQEwhU9KDoVEQ8kA4YREQAqqIgBROuCrwQBToqogCFE5IQFVCiElRTqiEg80REAVURCAhRVBk0kU45VQFCIAiEhAFSECAZRMKoQRRfShQBRFcISFVFUAzwUTBQ5QBXK+eS+ggA4omFR4oCFAUKBAEJDQXdwyi2l4l7C0Vk+cdnTyO9TSqVHpi2WprVJI8/6b/wCn66ot7j29wDj5t/K+9OyG2bQqMuJaIbl2Z8xeW/xTZSwz68tOTnde6Q+hhK09dNNv11dC3gY6wyt8OIeF4SnDTSjW+ufQ6j1Vp0PqHo1wxw7kXxDIJoI5mnLZGh4PgRlfXFe9TysnzprDwVAnpQqQU4UTKIAURCgCIEQgc0ChHHmmUBUROqEjkURAhAVURAVECISEKKIAgTiuOa61fb9J0LJqlrp6ibIhp2nBfjmSegHesdWrGlFym8IyUaM601CCy2cjPJAF1U3apdqOaCe86VlpqCc/Nkbvh2O8bwAd5uC7Pt9XT19DBW0kglp52CSN4/SaeSx0LqlXbUHxRmubKrbpOa4P7zVwqqQi2DVBUQ8OfDzqF8Y5vYPO4KNS7k6X2Pooox7H53HtdjnunKvVSnkhprmTHFFSp1Qg0/FFFQhJU8URCMl6IoFUGSopyTKBFUITqqeSEk9SIFeqAgVUVQgh86vRMJyQE6IFU5oSMqqIgLwUKZ4J0QBYTXs3wfRV5mBwRRyAHzjH8Vm1xTa9MINndzOcdoI4x6Xha93LTQm/DNizjquILyjrDYjAX68gOMiKmld9wH8V87bIRT68qSOAngify64x/BZHYDH2mq6yb9VREet7R/BfPlFxdnqC21QGBLSub/df/wC5eXdL+Fp+cnsVW/jLj9XB2poOsFdoqz1O9kuo4wfO0bp/cs0uB7Dav4Ts9pmb2TTzyxHzb28PucueNXqbWeujGXhHjrynu6849mwhVwhWc1snyFQUQoSEREA9KHzhEwgIiKoCBFcKYQFBRAqhARMHng478IQhJEQhPQgLyRM5RAPSumttgfb9dWK9VkDp7cwRgtxkEseXOb5yCD4ruQLa3W20N1on0VxpYqqnk+lHI3I8/gfFat5buvT0p4fM3LG6VtW1tZXJ/edcbT9c6WuOi6iio62OuqKtreyY1pzEcg7zs/RI9a5Psjpaqk2fWuOra5sjmvka13MMc8lv3HPpS3bOtG0FW2qhssbpGnLe2kdI1p8GuOFyvoAFioW9VVXVqtZxjgZrq6o7hUKCeM5yyrb3GCapt1TTQVBpppYnMjmDcmNxGA7HgtfqqSt5rKwc1SaeUdQ/kbuEnGfV73E8yIXnPretJ+xSU89VyEf7qffXcRKmckDvWk9nW/VfmdJbXvOkvyRwzZpoSPRr62UXSaukqw1pDmbjWhuTyycnjzXNCVOCLbp04046Y8jRrVp1puc3lselTIyrhRXMZ8+GEUyFRhCAr4FRMoMF4ZQqK9EGCKhRUZQYATPBVQ8kBUKnmRAVFDwQIQCih5q8EJAVXzyK+kARRVCQqgCuCQhB89V15t9qxBoVsZOO2rYm+fGXfwXYZXUPlM1IisFnpyf8pVvfj/ws/wDctHaTxbTOlseOu9pryafk4Ykqb3UfVjhj9Zcf4LceUnBvW6y1YH0Z5IifO0H+C0/Jmjzp68VX16xjAf8Awx5/xLKeUPFv6BZUAcaetidnwcC3+IXPVL+GafB1XVxtrPnH5YNn5Ns/aWS70ROTFVMlA7g5mP3tXZ12rIrXaqu41BHZUsLpXeIaM4XSXkzV/wD8TXWh3jiejbIGnvY/8HLnHlB3kWzQD6JrgJrjM2AD/YHznfcAPStizrbuw19kau0LV1NqOn6mjqWbaVq914+NG3eZp394UwP5kD6m73dM816MsFzhvNiobtT8IquFsoH1cjiPQcj0Lxz2pzx716C8nG+Cu0lVWiR2ZbdPlgJ/0cnEepwcFo7HupyquE3nJ1PlBs+nToxqU44xw+47QKc+ic0C9IeOHRAnJBzQFUVKhQEKqFAhBVEwiEjqsLrq4Vlp0bd7lb2h1VTUr5IsjOHAc8eHP0LNFDuvaWPaHNcMOaRkEKs4uUWkXpyUZptZSPIlJq7VFLcm3OG+XB9U129vPnc5rz3Fp4EHuwvXFFJJNQU800fZyyRMe9n1XFoJHoK43QbPNFUd2bcqbT9Mypa/fYMuLGO55DCd0H0LlTyev3rRsradunrlnJ1NqX1K8cd1DGD5KKHPUEecK8V0Dkk5KlRMIQX1IFFQCUIHqVQA8fBCEyTghUVPFRAfLl441VeL5X6lrqm51tYKyOpe1zTK5vYkOIDQAfmgeC9kEArAXfS2kLncxVXWz2qpreHz5mt33Y5Z4/O9OVo3ttKuliWMHW2VfwtJScoasmx2N1t2uWzm11t5dJJUvDw2WT6UsYcQxx7yR168+q5eq1rWMbGxgYxo3WtaMAAdAFM9626cdMUm+Rza09c3JLGQVAiFXMRpKhOqc0LFUJTonVACvrphToiAJlEQFyFeinBMoQMBETogBIwoplXKAIiISFceKio5ICooo87oJPDzoEdXbdtoNfpcUdmskzYa+qjM0s26HOijBwN0HhknPHoAvjYHr+5alnrbJfakVNXBEJ4Jy0B72Zw5rscCRkHPiuiNqWpflLr66XNjy6n7XsKbjw7JnzW+vBPpW92K3w2nafZJ3Sbsc0/wWTj+jIN39+6fQuBG7m7rOfm8j2U9k047Oxp+fjOeuT2GW5K6E8qqYitsFKDyinlI87mj+C77BOOI4rzX5U9Zva9t9KDnsbc0keLpHH9wW/tL+g0cbYEc3sfGf8HYfk10rmbNzOR/l6+Z3q3W/wAFl9t9KajZbfABxihbMP8Ahe0/uymwGHsdkllJxmYSzf3pXfguQ67pBW6IvlLu5MtvnA8+4SP3LJGn/wBXR4MFStjaDqfW/U827Arr8D2p2xj34bVNlpjx57zCR97Qsz5SWoxXa2jtLJPzVsgDXDP+kf8AOd926F1RYrrNaL3b7vTjMlJPHO0E4zukHHp5elad+ulVeLzWXWoJfU1k7pXAd7jwA83ALgqo/Z9yu57Z2a9u9pfJL8//AIc0oNLz1Wy66awG9/0SrjjjaP0oxwkd6C5vqK3WwrUvxJtEo45pC2muI+By5PIuOWH0OA9a780rpKno9mNLpKraN2SgMNTw/wBJICXn0Od9y8iVtPV2m7VFDMTHWUVQ6NxHAtex3P1jK2Ktv7JKE4mjaXS2lCtRl34fYe6m8u5fSw+h7yzUejrVfI+dXTtfIB+jIODx6HArMr0MWpLKPDTi4ScX0HTiiKZUkBCiHkgIsdqS+2vTlokut3qewpYyGl26XFzjyaAOZKyXRdYeUw7c2Z5zyuEH+JYa9R06bkuaNmzoxr14U5cmzM6d2raNvd0ittPV1FPUTO3IfhMBja9x5AHiMnplc5IC8Q2CVz75bg04cauHHn7Rq9vz8XuI7ytWwuZ14tz6HQ21s+nZVIqm3hrqaRB6LiO0fXlp0Tb2zVpM9ZMD8GpIyN+TxP1WjqT96ymuNR0ektM1d8rfnthbuxRg4Msh4NYPOfuyV4+1JeblqW+z3S4yOqKypfgBoJx0axo7hyA/iUvbzcrTD+Zltj7L9rk6lThBfmcl1VtW1lf5nB1zfbqZx+bT0JMYA8XfSd61xKS6VUr+0kr6h7s8XOncT68rvXZdsTo6emiums4fhNVIA5lv3vzcI/8AmY+k7w5DxXcFPZbPT0gpIbTQR0+Mdk2mYG482Fpw2fWrLVUlg6tTbdnavd0KeUjyFYNZarskzZbZfq+IA53HzGSM+drsgr0bsf2jQ61pH0VbFHS3mnZvSRsPzJmct9meXHmOmR0XX3lCaAtdkoYtT2OmjpIXzCGrp4xhgc76L2j9HiMEDhyK6y2f36TT+tbTdY3lgiqWNl4/Sjcd14PhglYqVSraVt3J5RnuLe22pZuvSjiS/ToeziEVdwPA5A6qFehPEE5LgG3+5Vlr2aVdRQ1c1LI+ohic+Jxa7dc7iMjiMrn66x8po42U1J/75T/+tYLrO5ljsbmzoqV1TT7o6C0pqW62rUlDXUNfUsmFTGHZlcRI0uALXAniCDjivZzyN4gcsrwdY5Cb3bwetXCP/wAjV7ud9I+crQ2U3plk7XylhGNSDS6F6IogXWPMnzOXdhIWnBDHYPjheG6uqmmq5Kiomkmnc8udJI4ucTnnk8V7meMseO9p/cvBVZJuzyDue4feVxtqp5jg9Z8mEnvM+P1PW/k/XStuuzGimrqiSokhnmga95y7ca75oJ64BwufldW+S+7e2Uwcf+vVP/qC7RK6dvndRz2PO3yUbmaXdhTGCrlMrMappdUXhxu0bW2OGs7x6a0q/lH1v9s7x7aVz/eEfSeh+HqnrR7j4FMLw6NpGuPtnePbCn5SNcfbO8e2FPeEfSPh6p60e40PgvDh2ja4x/PO8+2FT8o2t/tlefbCnvCPpHw9U9aPcg8ydeXBeGvyja4x/PO8+2lPyj64x/PO8+2lPeEfSPh6p60e5gfBDzXhn8o2t/tnefbSp+UbW/2zvPtpT3hH0j4eqetHuZDy4Lwx+UXWx/1zvXtjvxT8outvtnefbXfinvCPpHw9U9aPcpyqvDP5RdbfbK8+2u/FPyja3x/PK8+2u/FPeEfSPh6p60e5sJ6OC8MflG1v9s7z7a78VBtG1v8AbO8+3O/FPeEfSPh6p60e6VfQvCv5Rtb/AG0vPtzvxVG0bXA/1zvPtzvxT3hH0j4eqetHukA9y4Lt11J8mdnNfNHJ2dZWj4HS8cHeeMOcPM3ePqXlNu0nXA5azvPtpWNvWpb1fpYn3m9VlyfGCIvhE5fu554HTKx1b7VFqK4ma22C6dWM6k00jkeyzTDtW63ttjG8KZ7+0qXA8Wws4v8ANkcB5wsPfIptOarrqMEsmttc9rO8GN+W/uC9E+TDoissNlqtSXimfBXXJjY6aKRuHx04OckdC84OO4DvXT3lQWs2na1WVDG7sVzgirGdxdjcf97fvWtK10UVPqdKhtFXF5Okn83GP/T19ZLjDdLNRXSAgxVdPHO0+D2h38V5O8pC6Mn2uXRu982ligg8xEYJ+9xXdnk03k3jZHbI3PzLQPkon+AY7Lf/ACuavLm1q4G47StT1TXEiS4zMb5mncH/AKVuXj3lKPk5mxqO5u6mf7U0ezNk8PwTZjpqnIwRbYXEeLm738VySaNs9PLA76MjHMPmIwtjp+m+B2G3UgGOwpIY/wC6xo/gt9x5g4K34xxHB5ypLNRy8ngiqaYp5YTzje5nqJH8FyvYrYjqLaXaKJ7N6ngk+FzjHDci+dj0u3R6V2nr7YFNdNRVN005eaWigq5TLJTVUbiI3OOXbjm8wTk4I4Z5rnWyDZlQaAp6ic1jrjdKpoZNUlm4xrAc7jG5OBniSTk4HJcejYzVXMlwR6+725Qla4pv5zX4HPmtzz45XlzynLD8UbQG3WGPEF3hEuQOHasw1/pxun0r1JlcG22aKOt9GSUdIGC6Ub/hFCXHAc8DBYT0Dhw8+F0LyjvaTS5o4Gybv2W5UpPg+DOFeShqeOotNw0pPKBUU8pq6VhPF0bsB4HmcAf+Jd5brh+g71L8+p6q4WO6OY59Va7hSvLSC90M0TuRHQhasms9RP8Apapup89wk95adC8dOCjJcjtXexFcVnVpzST4nv8ALXfVd6k3XfUd6l+fnysv7uepbof/ALhJ7y1G6nvhHHUVzP8Ab5PeWX3h9U1vh2X0i/A9/wC6/wCo71J2bz+g71LwCdS3g89QXE/2+T3lRqS8Y/z/AHD26T3lHvH6o+HJfSL8D34WPH6DvUunvKqulJTaBgt0k7BV1NdG+OHPzy1ocXOx3Dhx8V5jOp7wB/OC4+3ye8thUV8lXOZaiqfUzHgXSSl7j4ZJJWKteupBxUeZt2ew/Z60asqieOJm9P3KGk1BbaupLhBBWQyyEDJDWvBPDrwC9zWm50F2omV9srIayllG8yWF4e0g+IXjzS+yHW2otL1F9pKFsEbRvU1PU5jlqx13ARwHcXYz071wiWa72KrmpJJK+1VAJbLEXvgdnrkcFS2nO2XGPMz7Rt6G0prRU4x4Hb3lL67hvmpobDbakS0FqJ7VzDlslQeDvPujh5y5ZbyW9Itu1yn1dcIC+moJOyog5uQ6fHzn/wDCDw8T4Lz52rMfTZ/eC3dLdq2ljEVPc6mGMcQyOqc1o9AOFiVT/m3slk2p2eLT2alLHn/J+hW68/oO9Sm6/P0Xepfn+NQXLH+ea32x/vKfHtyPO8Vp/tj/AHlu+8PqnF+HH9Kvw/c9c+UtI2LZFcd8Yc6op2sz1PaDl6MryJJVOaC4HBaMhfFTdKmoZuVFwnmZnO7JUOeM9+CVs3SsPAvb/eWjcT301PB3NnWqs6LpOWcn6DWOp+G2SgrBkielilzj6zAf4reYPQH1L89BeLgxjWtu9Y1rRgAVbwAB0xvJ8dXEcrxW+2P95byv2l/KcN/J7LzvF+H7n6F4cf0XepdV+VFPDFstlgkmYyWWtg7NhcA52HEnA64C8lMvdz/rmu9sf7y+Za2WpeHz1T539HSSl59ZKpWvHODjp5me12GqFaNR1OTz/vEyNuqWU1wpal4JbDNHIQOZDXAn9y932i5UF5t0NytVVFV0k7Q9kkTg4EHzcj3grxdp/ZxrW+6dm1BbLHUTUUYy0nDXzjqYmHi8Dw9GVxp89xt0j4BLW0Lwfnxhz4jnxHD71gtqk7bOY8zb2la0dotaKiTifoBgj9F3qTPgV+e012uJ53WuI/3p/wCK0Dcq13O4VZ/tD/xW57c3/acv4fX0q/D9z9DZ5oqeCSaaRscTGFz3uOA1oGSSV4CqpmvqZXsOWOkcWnvBJwsY6tqnjdfU1EjTzDpHOH3lRsxxxB9S1Lqo6+OHI62y7KNjq+fnJ7A8lgg7Joj3XCpH3hdq5XUvknv39kbD/wDUqkfe1dsrrUP6cfsPH3zzcz+1gqK5UyspqmGGmdN/Z6z+wxe6r8mdN/Z2z+wxe6soM46qqNK7Ft5PuYn5M6b+ztn9hi91UaZ03j+b1n9hi91ZVBzTSuw3k+5ivkxprrp2z+wxe6p8mNNfZ2z+wxe6suijSuw3k+5iBpjTX2ds/sMXuq/JjTP2ds/sMXurLImldhvJ9zEfJjTX2ds/sMXup8l9M/ZyzewRe6sunnU6V2J3k+5iPkxpn7OWb2GL3U+TGmfs5Z/YYvdWXRNK7EbyfcxHyX0z9nLN7BF7qvyX0xj+bdm9gi91ZZXgo0x7Eb2fcw/yW0v9m7L7BF7qvyW0v9m7L7BF7qy/VFOmPYlVJ9zEfJXS/wBm7N7BF7qfJbTHTTdm9gi91ZcomldhvJ9zEDTGmPs5ZvYIvdWrTafsFNM2emsVqhlactfHRRtcD4ENWSRNKGuXcpOea89+WdZt+0WC/sZxhqJKSUj6r277fvafWvQa688o60m77Hb7G1m9LSRsrI8c8xOBP/l3lirx1U2jb2dW3VzCXk6v8ja+CL5SWOV2A1sdwjB/2csf/gXRNKX3bVsWcudXXJufHtJv/wCrJ7MdTv0pqSS5gvLJaGppX7nEntIiGn0P3D6Fr7I7f8M2l6XpCM71zpyf+Fwcf3Lm69SjE9W6W5nWq9Gv0PeG7uktHIHAUe9rGOe9zWsaCXOJwABzJX27iSe9bC+1trt9pqKm81FPT0IYWzPncAwtIxg9+c4wOK68nhHiIrU8Gyi1dpaWOjki1DbHsrZjT0zmzgiWQYy0ePEesd6zZaRzXQWqtUbJbFR2cadsVLe/gNXJUNZHUSRGB+GneJcPn5LW4B4DdC70p62GW0RXN5MUMlO2odvHO60t3jnzBYKNZTysrh2Nivbumk8NZ7m4ITzrE6X1JZNUW51wsVc2tpmymIyNY5uHAA4w4DoR61gNRbVNEWG6Pttbdi+pjO7K2nhdKIj3OLeGfDmsjqwistmKNCpKWlLicrrLXbK2Ttay3UVTIBgPmp2PdjuyQStD4gsP9R2v2OP3VrWW50F5tsNytdXFV0kwzHLGeB7x4EdQeIXEtQbVNLWHUc9juTbjHNA4NkmFNmMEgHhxyQM8wColOnFanyZenCtN6Y5yjk/xBYf6jtXsUfurhG1O82DSpttBS22wU9dXTDelqbYJGU8HHelLWNyeIAAz1XYlHU09bSQ1lJMyennYJIpGHLXtPIgrrryib7d9P6IpqyzV81FO6uZG6SLGS0seccR3gKlxJRpOSMlqpVKyg+pv667aRseirdqK80dqq4KkMYKiitTQ2VzgSHNYRlo4HmeizunYdMX2yUl4oLNbzS1cfaRF9BG1xGSOIxw5LrTbbV1FZsOsdXUyukmlfRSSPPNzjGSSfOSuc7FTnZVp3/c/8Tljp1XKs4Y4YyZatJRt1UT45aPmy3fRF31XctM0VppTcLcHGcOtrGs4ENOHY48SFyeK1WuB29DbaGNw5FlMxp+4Lp3ZUc+UFrU9N2b/APcxd3FXtp7yOX3MV3DdVFGL6Ip481tquioasg1lFS1JHAGaFryB6QtxwT0LZayaibXIx/xJZBys1s9jj91PiSy/1NbfY4/dW/RRpXYtrl3Nh8SWXpZrb7JH+CCy2Uf9j232SP3Vv1U0rsNcu5sRZ7QP+ybf7LH+CfFNo/qm3+yx/gt8plNK7DXLubIWm0/1Xb/ZY/wV+KrV/VdB7LH+C3nNE0rsNcu5tBbLYOVsoB/Zmfgviqgs1FSy1dTSW6nghYXySvgja1jQMkk44ABb5cK25WO6aj2U320WZjpK6aBro42nBlDXtcYx4uAIx15KsuCbSLU3qmlJ8GbSybaNmt3vUVmodSxfCZXiKDtYJIo5Hcg1r3AN49OWVz6WKGZ2ZoYpT3vjDj94X56ad0pqC/algsVttda64OmDXMdC5pgweLn5HzA3mSccl+hcTCyNrC8vLWgFx/SwOfpWKhUdRfORu7QtqdtNKnLOTSNHRHnRUv7Bv4J8Coh/1Om/Yt/Ba/VRZ8I5+p9zTFLSgcKaAf8AKb+CfBqbpTwfs2/gtVAmENT7kYxjGhrGta3uaMBUoikgiJwRAfGU4IiEYCAoogPrzKcUQc0BUPnRM8MIAinRXkgCImUAVB4KZ4oUIKSigRCcFQKdFRnKEglOiq+ShBcrQuNFFcaCooJ2h0VTE+GQHq1zS0/vWsqjWSU2nlH523Ghltdyq7dMC2WknfA8Hnlji3+C7B8mymNZtnsAxvCB0tQ7wDYnfxIXeO1DYRZ9Yagmv1vuslmrak71U0QCWKV/18ZBa49cHB5rNbI9kVj2e1c1yiram53SWIwmpmaGNjYSCQxgzjOBkkk8MLmwtJKpnoemr7XpTtnFfzNYOyM8eK6T8qcVLY9OTzMmdZmVDxVFnIPJbjPcSzfA8crusnK0K2lpa6kkpKynhqaeVu7JFKwPY4dxB4FbtelvYOOTz9tW3NRTxk807d7zs+rLPaaXRkVvM7C90j6WDcLYtzDWPJAJdnocngu12a40idnjYPlLahOLQI+yNS3fD+wxu455zwWafs40GaKaj+StsbDM5rnhsZBJByMOzkeYELgetdFaEsN+sFtptnVTcmXaqMMk8FRNu0wyBk8T3k8SBhp4rTdGrTblw4nRVehVjGHH5vHoafk2CpfshuzKQubVGqnERHMP7Fm7j04WK8nq96RotH3K36iq7dS18lW81Da3dDpYy0DGXc8HeBHQ5712Jsi+Awx3yz2zSVZp6loK9zG9u9zhUOPAvBd4NHIkYI4rr/aVNp+5Xy70Fv2T3K53uOR8IrGQOZFJJy7Q7n0h148+9VlBwhGSfJYLxqKrVqRa4Np80ZDyZ7vTUWnNS/C6yGmttNXtfG+WQNYzeaQeJ4DOG+dck2sag0VetA3en+PLNV1TKZ0lK1tQx0glbxbu9c9OHethsk2Ysodm9RZdXUgkkuVU2qqabtCDGG47Npc08+GTg9cLPDZHs7H+rcR89RL7yyQp1nRUMLl1MNSrQ9odTL59DF+TZcZJtmMnwqXdhpK2ZjHPOAyPDXnj0ALnLDeUffbFd9AwU9svFBWzCvjfuQVDXuDdx4JwDy4hdo2nTdjtVgksVvt0VPbZGva+BpOHB4w7JJzxHXK46NkuzwNDRpyPA/7xL7ytOhUdFU1jkY6dzRVw6zzzydb7Ub/Ya7YlYrZR3ejqK+MUfaU8coc9m5GQ7I6YXMNj+tdJ0Wzey0NdqC30lTTQGKWKeUMc1wceh5jBHFZ2l2V7P6aojnj05A58bg5oklke3I7wXYPpX1VbL9A1M8k8umqbfkcXO3ZJGjJ54AdgeYKkKFaM9fDlgyTubadPdvOM56HX2xapp67bfrGtpZWTU8zJXxyMOWvaZm4IPcu9CsDpfSGmtMSTSWK0QUUk4DZXtLnOcAcgZcTwWdytm3pOnDDNS7rRrVNUeXIHwRFFnNYue9DyTmgQAFUKJyKAqiFEA4JwVUQgBUKcEQF4ZJxxdzPf51CidEJAOUKh5ofOhAwqOSiqAFMoiAcFFVEDNNFPFXlxQFUV4IUAPgicFeiEEJ4IETpzQFBTooqhIPJTgqhwgHTipwV4YRATB71U8UQFRTJV4lAMpwKAJyQgFMrSrDUilkNE2F9Ru/mxM4tYT4kZIHmWIEmssfyLT/tM3uqreC8Y5M5lMrBmTWOP5Hp/2mb3Vovl1n0o9P8AtM3uqNfgto8o5DlAVxwy6z/oWn/aZvdVEus8fyPT/tE3upr8Mnd+UciyqCRnBIyuOiXWfWi0/wC0ze6tVkmsv6Hp/wBpm91NfgjRjqjPEkgDJOOXFXedjG8cd2VgxJrHrR6f9pm91O01h/Q9P+0ze6mvwRp8ozaiwvaax/oen/aZvdWlPNq+ON0j6bTrGtBLnOqpQABzJO7wCOfglQz1Rn88EyuNR1Or5YmyRU+nJI3jea9lVM5rgeoIbgr67XWf9D0/7TN7qa/BO78o5ICEXHWy6z/oen/aZvdWsyTWOONHp/P+8ze6mvwQ6flGcwiwvaax/oen/aZvdTtNY4/ken/aZvdU6/BGnyZpTPisNv6wI/kunx/z5vdW1fV6oNa6ia7S5qmsEjoBVSmQN+sW4zjxxhQ546EqGepyPKuVx3f1n/R9Pftp/dQP1p+p09+1n/BNfgbvyjkadFx4O1n1h09+0n/BfYdrE/6HT37Sf8E1+Bo8oz2UysEDrH9Tp79rN+CE6xx/kdP/ALWb3U1+CNHlGdyoT3LBb2sf1Gn/ANrN7qF+sf1Gn/2s3upr8E6PKM7lUcuawG/rH9Tp/wDazfgpv6x/Uaf/AGs3upr8Dd+UZ/KLAb+sf1Gn/wBrN7qu9rL9Vp4f8yf8E1+Bo8ozxRYHe1j9TT39+f8ABUnWX6vT39+f8E1+Bo8ozqo8FgM6y+pp7+/P+C0a6t1NQwiatqNLUsZeGB808rGlx5DJxxPcmvwFTz1RyXCFacPbdjH8I7MTbo7Ts87u91xnjjPevvKuY2UlRFMoD4RVEICIhwgA5qqdE5IB4oqoOaAJlVRCRngqFEQFToickIIvoKFAgBVynRRAMqnkvkKoC5WjWVBp6OeoDd8xRPkDScZ3Wk4+5fTiG8XHDep7h1K43YdQQ6r2f/H9LTS00NZTVBijkcC4tbvsa7h9YNzjxVW8GSEc4fQyei7xJqLSFnvklO2B9wooql0THFwjL2g4BPEgd6ywYT0Xnen1/p2DZhs1oqXVFMyqo6y3fGMMFQe0hijYe17RreIYOG9ngsxedU7PtWbR7jDqvUVJNp2jt0XxWW1j46V85LjO4PaQHytG4AMnA5cVj3qNmVrJPPTid3mI9x8VtLpUOoLdU1hpamq7CJ0vY08e/LJgZ3WN6uOMAdV1Fo7VOgb9s6tFs1/qajlqqWSUdhX1z4ZXMD3CIzNBG87s9w/Oz3+K+9A6x0XpjXt7sdFqyibpR9NBU0RnrC+GGpJIliikcTw3d127nhngp3nIp7O1nwdn2e7G5S1URtlzojTGME1dP2Yk34w/5hyd7dzuu7nAha13vFFaKaKor3ysjlnjp2GOF8hL5HbrRhoJAyefIdVxnYbUy3DZlbKypqZKp0s9URNI8vLmfCZN35x5jGMeCx2ldpFqijulJrG/Wy03WjulVTiCoeKd3YNkPYuw76QLMHeHAqylwWSrpvU8Lkc+sN0or1QR11A6V1PI5zQZIXRuy1xactcARxB5jisdoG/S6n0227SUrKZ5qqmDs2OLh+amfGDk94bn0rhdZrG03/anoij01qOnuTGTVsldFRVO+0MEGGmQDhje5Z68lw+irIIdn2lYb3VT02lp9S3Nl5ljkexm7205ibI9nFsZkxniByyqOpxMit8ry/3PQW64HBBz5lx3adFA7Z/fH1bqhsEFG+pkEG6HuEX5zdG+C3ju44ghcB0LfNGUR1tbBqelg0i2sp4aKU3RwjjMtPvSRxSl2W/OBOAeHHCxtPc7abJtSs2nL0+7adpdPiopnmsdVNglfDKJI2yOJOPmtO7k4JUueUVjQcZfZg7f03G35OW17CS19LHIMsYzAc0OxusAaMZ/RAC3pHHGFj9NGSTRVpEEjY5HWyAMe5u+GkxNwSMjOO7K1LPTXiFkou1zpq9xI7Mw0XwfdHXPz3Z+5ZEYGuLN244HJcCvW0Cqt1q1tWttcEh01cIKSNplI7cSNicXO4fNI7U8B3Bclob9DXarvGn4qeXftUFPJPOSNwumDiGAc8hrck8uIXUGupGs0ptlc5wa1t6oySTwAEVMsc5Y5GzQpKTxJdju68101uoZKmG21tzex7W/B6QNMrsuAJG8QMDOTx5BbHX2oXaWsDboykbVE1tNSmNzywATTNj3s4PLezjqurNYar2dai2lQUWpdU26q02y0umpWRXHEBqhIe0MhjcDviPd3AfHHFcbu2ubJV+T/b7W7WNI+6OukPwUTVTZamGnbWZidIDx3mRhpO93cVV1eZeNq8rKPTLmlri3B5np071wqzspIdrl+pYn1hqHUMFfOJGwmI9p+aDWnc7QYEION7BzyXWe0CXZlbNJVd10vq6Cq1hTYmoa2C7uqK2qqQ4Ya5ocd8P4gt3cYPJc70/UyS7cL4ZGbkrtM25z2fVJllyPQVbXloxbrTFv/ehz+qeyCnknkJEcbC9xDSTgDJ4DieA5BYjTuorVf3Pba5KmUshinPaUksXzJQSzG+0ZOAcgcR1WEumtqex7SpLLqC5UNstUtojqaOWqcIhJOJnNkaJCQCQ3c+b6Vg9sWu9LVezm7Uto1hap7hMImQR0twa6VzjMzIbunOcZ5Kzn1KRpN4WOZy+16glrdb33TppWRx2umpJ2zB5LpDMHkgjpjc9OVn91w4lpx34XVV21XZ9L7UdeSXC70FvrJrLQmhbUyBvayNjmwBnnxLfWuF2W4affbtB3LTF/qq3XFfX0oucYrpJZZmu/lQqIiSGsaM4yABgYVFUwZfZ9XHly/wAHfdLdHS6iqLObXcI2QwRzCufGPg8pe4gxsdnJe3GSMdQsFprWkl10/QXN1irpXVdyqaEsomdqIRFJIwSPJxhp7Pn3uAXGrrrC0aa25VlPf77HbaGewUzqcVMxbCZBPJvHj80OLceJAXAqTXlgptg11t9FqSnhvT6yrfTU8MxbUOD60vaWAfOOWHII5hHU4l423Dl2/M9B2K4fG1lpbkaGtoDUR75pqyPs5ov9l7cnB4d63WCTwGV1Zf8Aa5peLVWl4bbrC0uttRPP8aObI1zWR9iTHvux+b+fgdOPBcX1FtMo7hoi8xT6jJr/AJSxyW+FgdHM+3ioje1zGgAuj7MPO91GcqXVSMatZtnfJzngCT4Jk9y6Z1jqbQOptpVJDfdRUdVpKK0yPY9lY5lKa0yA4e5hA7QRcWtJ8wyucbGJa+fZpaJ7hJUSvcJewfU57V9OJXCFzyeJJj3eJ48laM8spOloimzl2fBbG7V1ZRuo/glpnuAmqWxTdlIxnwdhBJldvEZAIAwOPFbekp9Ssu7pau7WuW2lz92njt7mSgfojtO0IyOGfm8fBcI2vvtg1bps6vEh0aI6g1WQ/sBV/N7EzbnHd3d/GeG96ElJpEU6alLBz/TNyfeLLBXvo3Ucz95s1KZmSugka4hzHOYS0uGOIHLkskOPTPmXnKz630paNg+qLFR36nt9yM1xdb6XtHRT7j5S6EsBw7i0gg81y/WFTpuq2g0NFtDrjS2A2OGS2ioqXwU0tSXHti57SAZA3cwCeAJIVVV4GSVtiT+87eLTnkfUuFbVzTQW+1V1TJWtdDdYII205i+lO7scuEjHAgB54YyuJ6OvejrjsntVv1vqWlED6mpFKay5uifPDDUSMjO+HBzwG7oySc8MrCQV76zZb2UdykuVBQa5pqO31ckvaGSmbVxmP55+njeIB8AolPKLU6GmXHozvk8HEdxTqq8fPd5yplZjTZT4KehVTzIQfHBMqogIqERAMoVVDzQDKBROqApVKg5q9UBPSgVRAAUz0RU8ggIiFUIBlQq9FEJB4pyRAhBHAEYIBB5g8iutqbZ7qi026fT2m9dNoNOymQRQT21s1TSRvJLo4pd4DHE4LgcZXZSFVcUzJCpKHBHE6jSNRSUVrotNXSCz09DRSUjt63xzvmHZBkTi44PzCN4j9LkVnKG3MitlLSVgp6t8MbQ95pmNa94Ay8MxhuTxwOSyI5IeQRRSEqspLDZtaylZNTzBkdOJnsIZI+Br912MBxB544LbWK3y09ho6K8OobhWRxtFROyjZFHLIObxHxDVkkPL0qcIrqeBEI442xxRsYxow1rWgAeYDktOaCCZwdLBFIRyL4w4j1hfavcpwQmzSjpqeN5fHDExzuBc2MAnzkLE6ooL7UWxsGma610E/aF0oraEzwysIOWlrXNxk4OeKzaoUNLGCyk08nD9BaMdY4bnUXmpo7pcrrUtqKp0VE2KnZuMDGMij47oa3qeJJK5Sylpo4nwxU0Ecb+D2Mia1rvOAMFa4REkhKpKTyz5ZhjQ1oAAGAAMABagcvhQc1JU4jf9IXg6pqNS6U1JHZ6ythjhr4KmiFTT1AjyGP3d5pa8AkZB4hbvRGkviCjuZuVy+Obhd6w1lfUSU7Y2SPLWtDWx8Q1oa0ADJXJgqeSrpWcl3Vk1g2HxVbAeFtoR/Zmfgvn4oteP82UHsrPwWQKhU4RXXLubKG2W6GQSwW+jikHJzKdjSPMQMhbtkcbZTKI2doQGl+6N4gdM88eCvVFOMENt8yVNPS1TAyppoJ2g5Alja8A+Ygrbi22xrw5ltoWuacgimYCD6luxyUUYGWackEEjt+SCGR31nRhx9ZC+YqWlinfUR0tOyZ4w+RkTWvcPEgZK11AmBqZw/TGk7jDqa6ak1PcaC511ZTxUkUdNRmOGGCNznN4PLiXku4nl3LlXwSlD2PFLTh7BhruyblvmOOC1zyU7kUUi0qkpPLNBtFRtDw2jpRv/AE8QtG95+HFahggMzZjBEZWt3Wv7MbzR3A4yB4LURMFdTND4FRdgaf4FS9iXb5j7Fu5vd+MYz4rXCdECkNtj0KEDGDyPPxVRCMmF1DaKy4SUr6C4Q0Bjlc6cuoo5zMzccGty76OHFrsj6uFhb/ZNbVNqttFb9RWN74qcR109xtHbGaXh+eYwODWnn808OK5oVGqrimZFVkjj2jdKWzTel6CxMjZWtpGuzNUQsc+R73F738sDLiTgcBwWdbBTthbCIIRG05awRjdBznIGMZytQckPRSkksFZTlJ5ZVOaFApKjinBChQH/2Q==" alt="نبض للأدوية" style="max-width:240px;width:100%;border-radius:10px;border:1px solid var(--border);" /></div>
+      <h3 style="text-align:center;font-size:1.12rem;">تسجيل الدخول — نبض للأدوية</h3>
       <div class="alert a-ok" style="text-align:center;">المحاسبة + الصناديق + المخزون + الطلبيات + NABDH AI + الدردشة</div>
       <div id="loginErr" class="alert a-danger hidden"></div>
       <label>رقم الهاتف</label>
@@ -233,10 +234,34 @@
       </div>
     </section>
 
-    <!-- 3. WORKER CASHBOX -->
+    <!-- 3. WORKER CASHBOX (MANDATORY 3-GATE CHECKLIST BEFORE CLOSING) -->
     <section id="tab-worker" class="tab-panel hidden">
+      <div class="card" style="border:1.5px solid var(--warn);">
+        <div class="flex-between">
+          <h3>✅ 1. المهام الموكلة لك من المدير (إلزامي قبل إقفال الصندوق)</h3>
+          <button class="btn btn-outline btn-sm" onclick="loadWorker()">تحديث</button>
+        </div>
+        <div id="workerAssignedTasks" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="card" style="border:1.5px solid var(--accent);">
+        <h3>📋 2. النواقص والمقربات في ورديتك (إلزامي قبل حفظ المبلغ)</h3>
+        <label>النواقص المكتشفة (اكتب اسم كل دواء ناقص في سطر)</label>
+        <textarea id="wShortagesText" rows="2" placeholder="مثال: أموكسيسيلين 500&#10;بنادول إكسترا" oninput="updateWorkerClosingGate()"></textarea>
+        <label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-weight:600;">
+          <input type="checkbox" id="wNoShortagesChk" style="width:auto;" onchange="updateWorkerClosingGate()" /> لا توجد نواقص في ورديتي بعد المراجعة
+        </label>
+
+        <label style="margin-top:10px;">الأدوية المقربة للانتهاء أو النفاد (اسم الدواء + التاريخ/الكمية)</label>
+        <textarea id="wNearExpText" rows="2" placeholder="مثال: أوجمنتين 1جم — ينتهي 2027-01" oninput="updateWorkerClosingGate()"></textarea>
+        <label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-weight:600;">
+          <input type="checkbox" id="wNoNearExpChk" style="width:auto;" onchange="updateWorkerClosingGate()" /> لا توجد مقربات في ورديتي بعد المراجعة
+        </label>
+      </div>
+
       <div class="card">
-        <h3>إقفال صندوقك المخصص (ريال يمني)</h3>
+        <h3>💰 3. إقفال صندوقك المخصص (ريال يمني)</h3>
+        <div id="workerGateBanner" class="alert a-danger">🔒 أكمل الشروط الثلاثة أعلاه (المهام + النواقص + المقربات) لتفعيل حفظ مبلغ الإقفال.</div>
         <div id="workerMsg" class="alert a-ok hidden"></div>
         <label>الصندوق</label><select id="wBox"></select>
         <div class="grid-2">
@@ -244,8 +269,8 @@
           <div><label>النقدي عند الإقفال</label><input id="wDecl" type="number" placeholder="150000" /></div>
         </div>
         <label>المصروفات والسحوبات</label><input id="wExp" type="number" value="0" />
-        <label>ملاحظات</label><textarea id="wNotes" rows="2"></textarea>
-        <button class="btn btn-block" style="margin-top:10px;" onclick="submitClosing()">إرسال إقفال الوردية</button>
+        <label>ملاحظات إضافية</label><textarea id="wNotes" rows="2"></textarea>
+        <button id="wSubmitClosingBtn" class="btn btn-block" style="margin-top:10px;" onclick="submitClosing()" disabled>🔒 أكمل النواقص والمقربات والمهام أولاً</button>
       </div>
       <div class="card"><h3>سجل عملياتي</h3><div id="workerHistory"></div></div>
     </section>
@@ -325,11 +350,11 @@
 
     <!-- 6. ORDERS, SUPPLIERS & ORDER CLERK WORKSPACE -->
     <section id="tab-orders" class="tab-panel hidden">
-      <div class="card" style="border:2px solid var(--accent);background:#f0fdfa;">
+      <div class="card" style="border:2px solid var(--accent);background:#FFF7ED;">
         <div class="flex-between">
           <div>
             <h3 style="margin:0;color:var(--accent);">📦 بوابة عامل الطلبيات والمهام اليومية</h3>
-            <small id="clerkShiftBanner" style="color:#0f766e;"></small>
+            <small id="clerkShiftBanner" style="color:#9E2A1C;"></small>
           </div>
           <button class="btn btn-danger btn-sm" onclick="openEndWorkReportModal()">✅ إنهاء العمل وتقديم التقرير الإلزامي</button>
         </div>
@@ -696,7 +721,7 @@
   <script>
     const SB_URL = "https://zjseavpzlziiqhoamphk.supabase.co";
     const SB_KEY = "sb_publishable_s944ZJ_HkSB2QSHWmgLXSQ_0T1cKC-F";
-    const APP_VERSION = "3.1.0";
+    const APP_VERSION = "3.3.0";
     const SUPER_ADMIN_PHONE = "770439440";
 
     let USER = JSON.parse(localStorage.getItem("nabdh_sb_user") || "null");
@@ -1215,23 +1240,129 @@
     }
 
     // ==================== 3 & 4. WORKER & ACCOUNTANT ====================
+    let WORKER_OPEN_TASKS = [];
+
     async function loadWorker() {
-      const boxes = await sbFetch(`nabdh_cashboxes?assigned_worker_id=eq.${USER.id}`).catch(() => []);
+      const [boxes, hist, tasks] = await Promise.all([
+        sbFetch(`nabdh_cashboxes?assigned_worker_id=eq.${USER.id}`).catch(() => []),
+        sbFetch(`nabdh_closings?worker_id=eq.${USER.id}&order=submitted_at.desc&limit=20`).catch(() => []),
+        sbFetch(`nabdh_clerk_tasks?assigned_to=eq.${USER.id}&status=neq.COMPLETED&order=created_at.desc`).catch(() => [])
+      ]);
+      WORKER_OPEN_TASKS = tasks || [];
       document.getElementById("wBox").innerHTML = boxes.map(b => `<option value="${b.id}">${escapeHtml(b.box_number)} — ${escapeHtml(b.name)}</option>`).join("") || `<option value="">لا يوجد صندوق مخصص لك</option>`;
-      const hist = await sbFetch(`nabdh_closings?worker_id=eq.${USER.id}&order=submitted_at.desc&limit=20`).catch(() => []);
+      document.getElementById("workerAssignedTasks").innerHTML = WORKER_OPEN_TASKS.length
+        ? WORKER_OPEN_TASKS.map(t => `
+            <div class="item-row" style="border-right:4px solid var(--warn);">
+              <div class="flex-between"><strong>${escapeHtml(t.title)}</strong><span class="badge b-warn">مطلوب إنجازها</span></div>
+              <div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(t.details || '')}</div>
+              <div class="actions-row"><button class="btn btn-accent btn-sm" onclick="completeWorkerTask(${t.id})">✅ تم إنجاز المهمة</button></div>
+            </div>`).join("")
+        : '<div class="alert a-ok" style="margin:0;">✅ جميع المهام الموكلة لك من المدير مكتملة.</div>';
       document.getElementById("workerHistory").innerHTML = hist.map(c => `<div class="item-row">#${c.id} — المعلن: ${fmtYER(c.declared_cash_amount)} — الحالة: <span class="badge b-info">${escapeHtml(c.status)}</span></div>`).join("") || "<p>لا يوجد سجل</p>";
+      updateWorkerClosingGate();
+    }
+
+    async function completeWorkerTask(id) {
+      return runSafeAction("wCompTask_" + id, async () => {
+        const note = prompt("ملاحظة حول إنجاز المهمة (اختياري):") || "تم التنفيذ";
+        await sbFetch(`nabdh_clerk_tasks?id=eq.${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: "COMPLETED", notes: note, updated_at: new Date().toISOString() })
+        });
+        await loadWorker();
+      }, "تم تسجيل إنجاز المهمة بنجاح");
+    }
+
+    function updateWorkerClosingGate() {
+      const tasksOk = WORKER_OPEN_TASKS.length === 0;
+      const shortTxt = (document.getElementById("wShortagesText")?.value || "").trim();
+      const shortOk = shortTxt.length > 0 || Boolean(document.getElementById("wNoShortagesChk")?.checked);
+      const nearTxt = (document.getElementById("wNearExpText")?.value || "").trim();
+      const nearOk = nearTxt.length > 0 || Boolean(document.getElementById("wNoNearExpChk")?.checked);
+
+      const banner = document.getElementById("workerGateBanner");
+      const btn = document.getElementById("wSubmitClosingBtn");
+      if (!banner || !btn) return { tasksOk, shortOk, nearOk };
+
+      const allOk = tasksOk && shortOk && nearOk;
+      banner.className = "alert " + (allOk ? "a-ok" : "a-danger");
+      banner.innerHTML = `${tasksOk ? "✅" : "❌"} المهام الموكلة (${WORKER_OPEN_TASKS.length} متبقية) &nbsp;|&nbsp; ${shortOk ? "✅" : "❌"} النواقص &nbsp;|&nbsp; ${nearOk ? "✅" : "❌"} المقربات`;
+      btn.disabled = !allOk;
+      btn.textContent = allOk ? "✅ إرسال إقفال الوردية الآن" : "🔒 أكمل النواقص والمقربات والمهام أولاً";
+      return { tasksOk, shortOk, nearOk };
     }
 
     async function submitClosing() { return runSafeAction('subClose', async () => {
+      const gate = updateWorkerClosingGate();
+      if (!gate.tasksOk) throw new Error("لا يمكن حفظ مبلغ الإقفال قبل إنجاز جميع المهام الموكلة لك من المدير.");
+      if (!gate.shortOk) throw new Error("يجب كتابة النواقص أو تحديد خيار «لا توجد نواقص في ورديتي» أولاً.");
+      if (!gate.nearOk) throw new Error("يجب كتابة الأدوية المقربة أو تحديد خيار «لا توجد مقربات في ورديتي» أولاً.");
+
       const boxId = Number(document.getElementById("wBox").value);
       const decl = parseInt(document.getElementById("wDecl").value, 10);
-      if (!boxId || isNaN(decl)) return alert("اختر الصندوق وأدخل المبلغ المعلن");
+      if (!boxId || isNaN(decl)) throw new Error("اختر الصندوق وأدخل المبلغ المعلن");
+
+      const shortTxt = document.getElementById("wShortagesText").value.trim();
+      const nearTxt = document.getElementById("wNearExpText").value.trim();
+      const extraNotes = document.getElementById("wNotes").value.trim();
+
+      // Auto-save worker-reported shortages to nabdh_shortages
+      if (shortTxt) {
+        const lines = shortTxt.split(/\n|,|،/).map(x => x.trim()).filter(Boolean);
+        for (const medName of lines) {
+          await sbFetch("nabdh_shortages", {
+            method: "POST",
+            body: JSON.stringify({ reported_by: USER.id, medicine_name: medName, required_quantity: 1, available_quantity: 0, notes: "بلاغ عامل عند إقفال الوردية" })
+          }).catch(() => {});
+        }
+      }
+
+      // Auto-save worker-reported near-expiry items to nabdh_pharmacy_issues
+      if (nearTxt) {
+        const lines = nearTxt.split(/\n|,|،/).map(x => x.trim()).filter(Boolean);
+        for (const item of lines) {
+          await sbFetch("nabdh_pharmacy_issues", {
+            method: "POST",
+            body: JSON.stringify({
+              issue_key: `wnear_${USER.id}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
+              issue_type: "دواء قريب من الانتهاء (بلاغ عامل)",
+              item_name: item.slice(0, 80),
+              description: `أبلغ عنه ${USER.full_name} قبل إقفال الصندوق: ${item}`,
+              severity: "HIGH",
+              suggested_action: "مراجعة عامل الطلبيات والمدير"
+            })
+          }).catch(() => {});
+        }
+      }
+
+      const fullNotes = [
+        extraNotes,
+        `[النواقص]: ${shortTxt || "لا توجد نواقص"}`,
+        `[المقربات]: ${nearTxt || "لا توجد مقربات"}`,
+        `[المهام]: مكتملة`
+      ].filter(Boolean).join(" | ");
+
       await sbFetch("nabdh_closings", {
         method: "POST",
-        body: JSON.stringify({ cashbox_id: boxId, worker_id: USER.id, opening_balance: parseInt(document.getElementById("wOpen").value||"0",10), declared_cash_amount: decl, expenses_amount: parseInt(document.getElementById("wExp").value||"0",10), worker_notes: document.getElementById("wNotes").value.trim(), status: "PENDING_COUNT" })
+        body: JSON.stringify({
+          cashbox_id: boxId,
+          worker_id: USER.id,
+          opening_balance: parseInt(document.getElementById("wOpen").value||"0",10),
+          declared_cash_amount: decl,
+          expenses_amount: parseInt(document.getElementById("wExp").value||"0",10),
+          worker_notes: fullNotes,
+          status: "PENDING_COUNT"
+        })
       });
+
       document.getElementById("wDecl").value = "";
-      await loadWorker(); }, 'تم إرسال إقفال الوردية');
+      document.getElementById("wShortagesText").value = "";
+      document.getElementById("wNearExpText").value = "";
+      document.getElementById("wNotes").value = "";
+      document.getElementById("wNoShortagesChk").checked = false;
+      document.getElementById("wNoNearExpChk").checked = false;
+      await loadWorker();
+    }, 'تم حفظ النواقص والمقربات وإرسال إقفال الوردية بنجاح');
     }
 
     let ACTIVE_LOCK_ID = null;
@@ -2212,34 +2343,59 @@
     }
     async function markNotifRead(id) { await sbFetch(`nabdh_notifications?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ is_read: true }) }); loadNotifs(); }
 
+    function isVersionNewer(remoteVer, localVer) {
+      const a = String(remoteVer || "0").replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
+      const b = String(localVer || "0").replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        const av = a[i] || 0, bv = b[i] || 0;
+        if (av > bv) return true;
+        if (av < bv) return false;
+      }
+      return false;
+    }
+
     async function checkAppUpdate() {
       const rows = await sbFetch("nabdh_app_config?id=eq.1&select=*").catch(() => []);
       if (!rows || !rows.length) return;
       LATEST_CFG = rows[0];
       const targeted = !LATEST_CFG.target_role || LATEST_CFG.target_role === "ALL" || LATEST_CFG.target_role === USER.role;
-      if (targeted && LATEST_CFG.latest_version && LATEST_CFG.latest_version.trim() !== APP_VERSION) {
+      if (targeted && LATEST_CFG.latest_version && isVersionNewer(LATEST_CFG.latest_version.trim(), APP_VERSION)) {
         document.getElementById("updateTitle").textContent = `🚀 يتوفر تحديث جديد (${LATEST_CFG.latest_version})`;
         document.getElementById("updateNotes").textContent = LATEST_CFG.update_notes || "";
         document.getElementById("updateBanner").classList.remove("hidden");
-      } else document.getElementById("updateBanner").classList.add("hidden");
+      } else {
+        document.getElementById("updateBanner").classList.add("hidden");
+      }
     }
 
     function openUpdatesModal() {
       const cfg = LATEST_CFG || { latest_version: APP_VERSION, update_notes: "أنت على أحدث إصدار", bugfixes: "—", apk_url: "", sha256_hash: "" };
-      openModal("⬇️ مركز التحديثات — NABDH CASH PRO MAX", `
-        <p><strong>الإصدار الحالي:</strong> ${APP_VERSION} | <strong>أحدث إصدار:</strong> ${escapeHtml(cfg.latest_version)}</p>
+      const hasNewer = isVersionNewer(cfg.latest_version, APP_VERSION);
+      openModal("⬇️ مركز التحديثات — نبض للأدوية", `
+        <p><strong>الإصدار المثبت حالياً:</strong> ${APP_VERSION} | <strong>أحدث إصدار منشور:</strong> ${escapeHtml(cfg.latest_version)}</p>
+        <div class="alert ${hasNewer ? 'a-warn' : 'a-ok'}">${hasNewer ? '🚀 يوجد إصدار أحدث متاح للتنزيل والتثبيت المباشر.' : '✅ تطبيقك محدث على أحدث إصدار (أو أحدث منه).'}</div>
         <p><strong>سجل التغييرات:</strong> ${escapeHtml(cfg.update_notes || '—')}</p>
         <p><strong>إصلاحات الأخطاء:</strong> ${escapeHtml(cfg.bugfixes || '—')}</p>
         ${cfg.sha256_hash ? `<p style="font-size:0.74rem;word-break:break-all;"><strong>بصمة SHA-256:</strong> ${escapeHtml(cfg.sha256_hash)}</p>` : ""}
-        <div id="updProgWrap" class="hidden" style="margin:8px 0;"><div style="height:8px;background:#e2e8f0;border-radius:99px;"><div id="updProgBar" style="height:100%;width:100%;background:var(--accent);border-radius:99px;"></div></div></div>
-        <button class="btn btn-accent btn-block" onclick="downloadLatestUpdate()">تنزيل وتثبيت التحديث بأمان</button>
-        <small style="display:block;color:var(--muted);margin-top:6px;">التحديث يحافظ على جميع بياناتك وإعداداتك دون مسح.</small>
+        <div id="updProgWrap" class="hidden" style="margin:8px 0;"><div style="height:8px;background:#e2e8f0;border-radius:99px;"><div id="updProgBar" style="height:100%;width:100%;background:var(--accent);border-radius:99px;"></div></div><small id="updProgTxt">جاري تنزيل التحديث...</small></div>
+        <button class="btn btn-accent btn-block" onclick="downloadLatestUpdate()">⬇️ تنزيل وتثبيت التحديث تلقائياً</button>
+        <small style="display:block;color:var(--muted);margin-top:6px;">يدعم أيضاً التحديث عبر SHAREit (شيرت) عند إرسال نسخة أحدث دون مسح أي بيانات.</small>
       `);
     }
     function downloadLatestUpdate() {
+      const url = (LATEST_CFG?.apk_url || "").trim();
+      if (!url || !/^https?:\/\//i.test(url)) {
+        return alert("⚠️ رابط التحديث غير مضبوط بشكل صحيح (يجب أن يبدأ بـ https://). اطلب من المدير تحديث الرابط في لوحة التحديثات.");
+      }
       document.getElementById("updProgWrap")?.classList.remove("hidden");
-      if (LATEST_CFG?.apk_url) window.open(LATEST_CFG.apk_url, "_blank");
-      else location.reload(true);
+      try {
+        if (window.AndroidUpdater && typeof window.AndroidUpdater.downloadAndInstall === "function") {
+          window.AndroidUpdater.downloadAndInstall(url);
+          document.getElementById("updProgTxt").textContent = "✅ بدأ تنزيل التحديث في شريط الجوال — ستظهر نافذة التثبيت تلقائياً فور الانتهاء.";
+          return;
+        }
+      } catch {}
+      window.open(url, "_blank");
     }
     async function publishAppUpdate() { return runSafeAction('pubUpd', async () => {
       const ver = document.getElementById("updVer").value.trim();
