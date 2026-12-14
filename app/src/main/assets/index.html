@@ -82,21 +82,72 @@
     .toast-notif { position: fixed; top: 62px; left: 12px; right: 12px; max-width: 520px; margin: 0 auto; z-index: 250; background: #0f172a; color: #fff; padding: 11px 14px; border-radius: 14px; border-right: 5px solid #10b981; box-shadow: 0 10px 25px rgba(0,0,0,0.28); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .modal-bg { position: fixed; inset: 0; z-index: 200; background: rgba(15,23,42,0.58); display: flex; align-items: center; justify-content: center; padding: 12px; }
     .modal-card { background: #fff; width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; border-radius: 16px; padding: 16px; }
-    /* CHAT */
-    .chat-contacts { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
-    .chat-pill { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
-    .chat-pill.active { background: var(--wa-green); color: #fff; border-color: var(--wa-green); }
-    .chat-box { height: 340px; overflow-y: auto; background: #e5ddd5; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .bubble { max-width: 84%; padding: 8px 11px; border-radius: 12px; font-size: 0.86rem; line-height: 1.45; position: relative; word-break: break-word; }
-    .bubble.me { align-self: flex-start; background: var(--wa-bubble); border-top-right-radius: 2px; }
-    .bubble.other { align-self: flex-end; background: #fff; border-top-left-radius: 2px; }
-    .bubble-sender { font-size: 0.72rem; font-weight: 800; color: var(--wa-green); margin-bottom: 2px; }
-    .bubble-reply { background: rgba(0,0,0,0.06); border-right: 3px solid var(--wa-green); padding: 4px 7px; border-radius: 6px; font-size: 0.74rem; margin-bottom: 4px; color: #334155; }
-    .bubble-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.68rem; color: #475569; margin-top: 4px; }
-    .bubble-img { max-width: 100%; max-height: 220px; border-radius: 8px; display: block; margin: 4px 0; cursor: pointer; }
-    .chat-input-bar { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
-    .chat-tool-btn { background: #e2e8f0; border: none; border-radius: 10px; padding: 9px 10px; font-size: 1rem; cursor: pointer; }
-    .chat-tool-btn.rec { background: #dc2626; color: #fff; }
+    /* CHAT v3.4 WHATSAPP-LEVEL */
+    .wa-shell { background: #fff; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 4px 18px rgba(158,42,28,0.06); }
+    .wa-top-header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .wa-top-header h3 { margin: 0; font-size: 1rem; color: #fff; }
+    .wa-subtabs { display: flex; background: #FAF6F3; border-bottom: 1px solid var(--border); }
+    .wa-subtab { flex: 1; padding: 9px 6px; text-align: center; font-weight: 800; font-size: 0.82rem; color: #6B3E2E; border: none; background: transparent; cursor: pointer; border-bottom: 3px solid transparent; }
+    .wa-subtab.active { color: var(--primary); border-bottom-color: var(--primary); background: #fff; }
+    .wa-search-row { padding: 8px 10px; background: #FAF6F3; border-bottom: 1px solid var(--border); display: flex; gap: 6px; align-items: center; }
+    .wa-search-row input { flex: 1; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border); font-size: 0.82rem; background: #fff; margin: 0; }
+    .wa-list { max-height: 460px; overflow-y: auto; }
+    .wa-chat-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #F5EAE3; cursor: pointer; transition: background 0.15s; }
+    .wa-chat-row:hover { background: #FDF7F3; }
+    .wa-chat-row.pinned { background: #FFFBF8; }
+    .wa-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #D96B27, #9E2A1C); color: #fff; font-weight: 800; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; overflow: hidden; }
+    .wa-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .wa-online-dot { position: absolute; bottom: 1px; left: 1px; width: 11px; height: 11px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; }
+    .wa-row-main { flex: 1; min-width: 0; }
+    .wa-row-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .wa-row-name { font-weight: 800; font-size: 0.88rem; color: #2B1A14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wa-row-time { font-size: 0.7rem; color: #8A5A44; white-space: nowrap; }
+    .wa-row-bot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; }
+    .wa-row-prev { font-size: 0.77rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wa-unread-badge { background: var(--primary-light); color: #fff; border-radius: 999px; min-width: 20px; height: 20px; padding: 0 6px; font-size: 0.7rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .wa-conv-header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 9px 10px; display: flex; align-items: center; gap: 8px; }
+    .wa-conv-info { flex: 1; min-width: 0; cursor: pointer; }
+    .wa-conv-name { font-weight: 800; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wa-conv-sub { font-size: 0.72rem; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wa-icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: none; border-radius: 8px; padding: 6px 8px; font-size: 0.88rem; cursor: pointer; }
+    .wa-icon-btn:hover { background: rgba(255,255,255,0.28); }
+    .chat-box { height: 390px; overflow-y: auto; background: #EFE7DF; background-image: radial-gradient(rgba(158,42,28,0.05) 1px, transparent 1px); background-size: 16px 16px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .wa-date-sep { align-self: center; background: #F5E6DC; color: #6B3E2E; font-size: 0.7rem; font-weight: 800; padding: 3px 12px; border-radius: 999px; margin: 6px 0; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .bubble { max-width: 85%; padding: 8px 11px; border-radius: 13px; font-size: 0.85rem; line-height: 1.48; position: relative; word-break: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .bubble.me { align-self: flex-start; background: #FDECE1; border: 1px solid #F3D4C0; border-top-right-radius: 2px; }
+    .bubble.other { align-self: flex-end; background: #FFFFFF; border: 1px solid #EDE3DC; border-top-left-radius: 2px; }
+    .bubble.selected { outline: 2.5px solid var(--primary); }
+    .bubble.deleted { font-style: italic; color: #78716c; background: #F5F5F4; }
+    .bubble-sender { font-size: 0.72rem; font-weight: 800; color: var(--primary); margin-bottom: 2px; }
+    .bubble-fwd { font-size: 0.69rem; color: #8A5A44; font-weight: 700; margin-bottom: 3px; }
+    .bubble-reply { background: rgba(158,42,28,0.07); border-right: 3px solid var(--primary-light); padding: 4px 7px; border-radius: 6px; font-size: 0.73rem; margin-bottom: 5px; color: #4A2C21; cursor: pointer; }
+    .bubble-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.67rem; color: #64748b; margin-top: 4px; flex-wrap: wrap; }
+    .bubble-img { max-width: 100%; max-height: 230px; border-radius: 8px; display: block; margin: 4px 0; cursor: pointer; }
+    .bubble-file-card { background: #FAF6F3; border: 1px solid #EBD3C5; border-radius: 9px; padding: 8px 10px; margin: 4px 0; }
+    .bubble-deep-link { display: inline-block; margin-top: 6px; background: var(--primary); color: #fff; border: none; border-radius: 7px; padding: 4px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .tick-clock { color: #94a3b8; }
+    .tick-sent { color: #64748b; font-weight: 800; }
+    .tick-delivered { color: #64748b; font-weight: 800; }
+    .tick-read { color: #2563eb; font-weight: 900; }
+    .wa-audio-wrap { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+    .wa-speed-btn { background: var(--primary); color: #fff; border: none; border-radius: 6px; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
+    .wa-composer { background: #FAF6F3; border-top: 1px solid var(--border); padding: 7px 8px; }
+    .chat-input-bar { display: flex; gap: 5px; align-items: flex-end; }
+    .chat-input-bar textarea { flex: 1; resize: none; min-height: 38px; max-height: 110px; border-radius: 18px; border: 1px solid var(--border); padding: 8px 12px; font-family: inherit; font-size: 0.85rem; line-height: 1.4; background: #fff; margin: 0; }
+    .chat-tool-btn { background: #F0DCD1; color: #6B2A18; border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .chat-tool-btn.rec { background: #dc2626; color: #fff; animation: pulseRec 1s infinite; }
+    @keyframes pulseRec { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    .wa-emoji-tray { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; background: #fff; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; }
+    .wa-emoji-tray button { border: none; background: transparent; font-size: 1.15rem; cursor: pointer; padding: 2px 4px; }
+    .wa-attach-strip { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; }
+    .wa-attach-thumb { position: relative; border: 1px solid var(--border); border-radius: 8px; padding: 4px; background: #fff; min-width: 72px; text-align: center; font-size: 0.7rem; }
+    .wa-attach-thumb img { width: 64px; height: 54px; object-fit: cover; border-radius: 5px; display: block; margin: 0 auto 2px; }
+    .wa-status-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 8px 10px; background: #fff; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+    .wa-select-bar { background: #2B1A14; color: #fff; padding: 7px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; }
+    .wa-rec-bar { background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem; color: #991B1B; }
+    .wa-msg-actions { display: inline-flex; gap: 5px; }
+    .wa-msg-actions button { border: none; background: transparent; cursor: pointer; font-size: 0.72rem; color: #6B3E2E; padding: 1px 3px; }
+    .wa-msg-actions button:hover { color: var(--primary); }
     .img-viewer-bg { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; }
     .img-viewer-bg img { max-width: 96vw; max-height: 80vh; border-radius: 10px; }
     /* AI CHAT */
@@ -117,7 +168,7 @@
   <div class="topbar">
     <div>
       <h1>NABDH CASH PRO MAX</h1>
-      <small id="topSub">نبض للأدوية — NABDH CASH PRO MAX v3.3.0</small>
+      <small id="topSub">نبض للأدوية — NABDH CASH PRO MAX v3.4.0</small>
     </div>
     <div id="topActions" class="top-btns hidden">
       <span id="syncPill" class="sync-pill">متصل</span>
@@ -528,35 +579,119 @@
       </div>
     </section>
 
-    <!-- 9. NABDH CHAT PRO -->
+    <!-- 9. NABDH CHAT PRO MAX (WHATSAPP-LEVEL EXPERIENCE v3.4.0) -->
     <section id="tab-chat" class="tab-panel hidden">
-      <div class="card" style="padding:11px;">
-        <div class="flex-between" style="margin-bottom:8px;">
-          <h3 style="margin:0;color:var(--wa-green);">💬 NABDH CHAT — المراسلة الداخلية</h3>
-          <div class="actions-row" style="margin:0;">
-            <input id="chatSearchInp" placeholder="بحث..." style="width:110px;padding:5px 8px;font-size:0.76rem;" oninput="renderChatBox()" />
-            <button id="createGroupBtn" class="btn btn-outline btn-sm hidden" onclick="openCreateGroupModal()">+ مجموعة</button>
+      <div class="wa-shell">
+        <!-- VIEW A: INBOX / GROUPS / STATUSES -->
+        <div id="waHomeView">
+          <div class="wa-top-header">
+            <h3>💬 NABDH CHAT</h3>
+            <div style="display:flex;gap:6px;">
+              <button class="wa-icon-btn" title="ملفي الشخصي والخصوصية" onclick="openMyProfileModal()">👤</button>
+              <button class="wa-icon-btn" title="إرسال تقرير صيدلية سريع" onclick="openQuickPharmacySendModal()">🏥</button>
+              <button id="createGroupBtn" class="wa-icon-btn hidden" title="إنشاء مجموعة" onclick="openCreateGroupModal()">+👥</button>
+              <button id="adminChatGovBtn" class="wa-icon-btn hidden" title="إدارة المحادثات والإعلانات" onclick="openAdminChatGovModal()">⚙️</button>
+              <button class="wa-icon-btn" title="محادثة جديدة" onclick="openNewChatPicker()">✎</button>
+            </div>
           </div>
+
+          <div class="wa-subtabs">
+            <button id="waSub-chats" class="wa-subtab active" onclick="switchWaSubtab('chats')">المحادثات <span id="waTotalUnreadBadge"></span></button>
+            <button id="waSub-groups" class="wa-subtab" onclick="switchWaSubtab('groups')">المجموعات</button>
+            <button id="waSub-statuses" class="wa-subtab" onclick="switchWaSubtab('statuses')">الحالات</button>
+          </div>
+
+          <div class="wa-search-row">
+            <input id="waGlobalSearch" placeholder="بحث في الموظفين، الرسائل، المستندات، المثبتة..." oninput="renderWaHome()" />
+            <button id="waArchToggleBtn" class="btn btn-outline btn-sm" style="white-space:nowrap;" onclick="toggleShowArchived()">المؤرشفة</button>
+          </div>
+
+          <div id="waGlobalMsgHits" class="hidden" style="background:#FFFBF8;border-bottom:1px solid var(--border);padding:6px 10px;max-height:170px;overflow-y:auto;"></div>
+          <div id="waHomeList" class="wa-list"></div>
         </div>
-        <div id="chatContacts" class="chat-contacts"></div>
-        <div id="chatPinnedBar" class="alert a-warn hidden" style="padding:6px 10px;margin:6px 0;font-size:0.78rem;"></div>
-        <div id="chatBox" class="chat-box"></div>
-        <div id="chatReplyBar" class="alert a-info hidden" style="margin-top:6px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;">
-          <span id="chatReplyText" style="font-size:0.78rem;"></span>
-          <button class="btn btn-sm btn-outline" onclick="clearChatReply()">✕</button>
-        </div>
-        <div id="chatAttachPreview" class="alert a-ok hidden" style="margin-top:6px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;">
-          <span id="chatAttachLabel" style="font-size:0.78rem;"></span>
-          <button class="btn btn-sm btn-danger" onclick="clearChatAttachment()">حذف</button>
-        </div>
-        <div class="chat-input-bar">
-          <input id="chatPhotoInput" type="file" accept="image/*" class="hidden" onchange="onChatPhotoPicked(event)" />
-          <input id="chatFileInput" type="file" accept=".pdf,.xlsx,.xls,.csv,.doc,.docx,.txt,video/*" class="hidden" onchange="onChatFilePicked(event)" />
-          <button class="chat-tool-btn" title="صورة" onclick="document.getElementById('chatPhotoInput').click()">📷</button>
-          <button class="chat-tool-btn" title="ملف/PDF/Excel" onclick="document.getElementById('chatFileInput').click()">📎</button>
-          <button class="chat-tool-btn" id="voiceRecBtn" title="رسالة صوتية" onclick="toggleVoiceRecord()">🎤</button>
-          <input id="chatInput" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
-          <button class="btn" id="chatSendBtn" onclick="sendChatMsg()">إرسال</button>
+
+        <!-- VIEW B: ACTIVE CONVERSATION -->
+        <div id="waConvView" class="hidden">
+          <div class="wa-conv-header">
+            <button class="wa-icon-btn" onclick="backToWaHome()">→</button>
+            <div id="waConvAvatar" class="wa-avatar" style="width:36px;height:36px;font-size:0.82rem;"></div>
+            <div class="wa-conv-info" onclick="openActiveChatInfoModal()">
+              <div id="waConvTitle" class="wa-conv-name">المحادثة</div>
+              <div id="waConvSub" class="wa-conv-sub">متصل</div>
+            </div>
+            <button class="wa-icon-btn" title="بحث داخل المحادثة" onclick="toggleInChatSearch()">🔍</button>
+            <button class="wa-icon-btn" title="الوسائط والملفات المشتركة" onclick="openSharedMediaModal()">🖼️</button>
+            <button class="wa-icon-btn" title="خيارات المحادثة" onclick="openChatOptionsMenu()">⋮</button>
+          </div>
+
+          <div id="waInChatSearchRow" class="wa-search-row hidden">
+            <input id="chatSearchInp" placeholder="ابحث داخل هذه المحادثة..." oninput="renderChatBox(true)" />
+            <button class="btn btn-outline btn-sm" onclick="toggleInChatSearch()">✕</button>
+          </div>
+
+          <div id="waSelectBar" class="wa-select-bar hidden">
+            <span id="waSelectCount">تم تحديد 0</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm btn-accent" onclick="forwardSelectedMsgs()">إعادة توجيه</button>
+              <button class="btn btn-sm btn-outline" style="color:#fff;border-color:#fff;" onclick="copySelectedMsgs()">نسخ</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteSelectedMsgs()">حذف</button>
+              <button class="btn btn-sm btn-outline" style="color:#fff;border-color:#fff;" onclick="clearSelectedMsgs()">إلغاء</button>
+            </div>
+          </div>
+
+          <div id="chatPinnedBar" class="alert a-warn hidden" style="padding:6px 10px;margin:0;border-radius:0;font-size:0.78rem;display:flex;justify-content:space-between;align-items:center;">
+            <span id="chatPinnedText"></span>
+            <button class="btn btn-sm btn-outline" onclick="openSharedMediaModal('pinned')">عرض المثبتة</button>
+          </div>
+
+          <div style="text-align:center;background:#EFE7DF;padding-top:4px;">
+            <button id="waLoadOlderBtn" class="btn btn-outline btn-sm hidden" style="font-size:0.72rem;padding:3px 10px;" onclick="loadOlderChatMessages()">⬆️ تحميل رسائل أقدم</button>
+          </div>
+          <div id="chatBox" class="chat-box"></div>
+
+          <div class="wa-composer">
+            <div id="chatReplyBar" class="alert a-info hidden" style="margin:0 0 6px 0;padding:5px 9px;display:flex;justify-content:space-between;align-items:center;">
+              <span id="chatReplyText" style="font-size:0.77rem;"></span>
+              <button class="btn btn-sm btn-outline" onclick="clearChatReply()">✕</button>
+            </div>
+
+            <div id="chatEditBar" class="alert a-warn hidden" style="margin:0 0 6px 0;padding:5px 9px;display:flex;justify-content:space-between;align-items:center;">
+              <span id="chatEditText" style="font-size:0.77rem;"></span>
+              <button class="btn btn-sm btn-outline" onclick="cancelEditChatMsg()">إلغاء التعديل</button>
+            </div>
+
+            <div id="waVoiceRecBar" class="wa-rec-bar hidden">
+              <span id="waVoiceTimer">🔴 جاري التسجيل... 00:00</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm btn-outline" onclick="cancelVoiceRecord()">إلغاء</button>
+                <button class="btn btn-sm btn-accent" onclick="stopVoiceRecord()">إيقاف ومعاينة</button>
+              </div>
+            </div>
+
+            <div id="chatAttachPreview" class="hidden" style="margin-bottom:6px;">
+              <div class="flex-between" style="font-size:0.76rem;font-weight:700;color:var(--primary);">
+                <span id="chatAttachLabel">مرفقات جاهزة</span>
+                <button class="btn btn-sm btn-danger" onclick="clearChatAttachment()">مسح الكل</button>
+              </div>
+              <div id="waAttachStrip" class="wa-attach-strip"></div>
+              <div id="waUploadProgress" class="hidden" style="font-size:0.74rem;color:#9E2A1C;font-weight:700;">⏳ جاري الضغط والرفع...</div>
+            </div>
+
+            <div id="waEmojiTray" class="wa-emoji-tray hidden"></div>
+
+            <div class="chat-input-bar">
+              <input id="chatCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="onChatPhotosPicked(event)" />
+              <input id="chatPhotoInput" type="file" accept="image/*" multiple class="hidden" onchange="onChatPhotosPicked(event)" />
+              <input id="chatFileInput" type="file" accept=".pdf,.xlsx,.xls,.csv,.doc,.docx,.txt,video/*" class="hidden" onchange="onChatFilePicked(event)" />
+              <button class="chat-tool-btn" title="رموز تعبيرية" onclick="toggleEmojiTray()">😊</button>
+              <button class="chat-tool-btn" title="كاميرا مباشرة" onclick="document.getElementById('chatCameraInput').click()">📸</button>
+              <button class="chat-tool-btn" title="صور متعددة" onclick="document.getElementById('chatPhotoInput').click()">🖼️</button>
+              <button class="chat-tool-btn" title="ملف / PDF / Excel / فيديو" onclick="document.getElementById('chatFileInput').click()">📎</button>
+              <button class="chat-tool-btn" id="voiceRecBtn" title="رسالة صوتية" onclick="toggleVoiceRecord()">🎤</button>
+              <textarea id="chatInput" rows="1" placeholder="اكتب رسالتك..." oninput="onChatInputChanged()" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendChatMsg();}"></textarea>
+              <button class="btn" id="chatSendBtn" style="border-radius:18px;padding:9px 14px;" onclick="sendChatMsg()">إرسال</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -721,7 +856,7 @@
   <script>
     const SB_URL = "https://zjseavpzlziiqhoamphk.supabase.co";
     const SB_KEY = "sb_publishable_s944ZJ_HkSB2QSHWmgLXSQ_0T1cKC-F";
-    const APP_VERSION = "3.3.0";
+    const APP_VERSION = "3.4.0";
     const SUPER_ADMIN_PHONE = "770439440";
 
     let USER = JSON.parse(localStorage.getItem("nabdh_sb_user") || "null");
@@ -1017,7 +1152,7 @@
         try {
           await loadNotifs();
           await checkIncomingChatAlert();
-          if (CURRENT_TAB === "chat") await loadChatMessages(true);
+          if (CURRENT_TAB === "chat") { if (WA_VIEW === "conv") await loadChatMessages(true); else await refreshWaInboxData(); }
           if (ticks % 15 === 0) { await checkAppUpdate(); await flushOfflineQueue(); }
         } catch {}
       }, 4500);
@@ -1975,88 +2110,630 @@
       window.open(`https://wa.me/967${SUPER_ADMIN_PHONE}?text=${encodeURIComponent(txt)}`, "_blank");
     }
 
-    // ==================== 9. NABDH CHAT PRO (GROUPS, PHOTOS, FILES, VOICE, REPLY) ====================
+    // ==================== 9. NABDH CHAT v3.4.0 (WHATSAPP-LEVEL EXPERIENCE) ====================
+    let WA_SUBTAB = "chats";
+    let WA_VIEW = "home"; // "home" | "conv"
+    let WA_SHOW_ARCHIVED = false;
+    let WA_ALL_RECENT_MSGS = [];
+    let WA_STATUSES = [];
+    let WA_CHAT_LIMIT = 60;
+    let WA_EDITING_MSG_ID = null;
+    let WA_SELECTED_IDS = new Set();
+    let WA_PENDING_MEDIA = []; // array of {type:'image'|'file'|'audio'|'video', data, name, mime, size, duration}
+    let WA_SENDING_LOCK = false;
+    let WA_VOICE_TIMER_INT = null;
+    let WA_VOICE_SECONDS = 0;
+    let WA_VOICE_CANCELED = false;
+    let WA_TYPING_TIMEOUT = null;
+    let WA_OTHER_TYPING_TEXT = "";
+    let WA_FAILED_LOCAL_MSGS = JSON.parse(localStorage.getItem("nabdh_chat_failed_msgs") || "[]");
+    let WA_LOCAL_PREFS = JSON.parse(localStorage.getItem("nabdh_chat_prefs_v34") || "{}");
+    let WA_DRAFTS = JSON.parse(localStorage.getItem("nabdh_chat_drafts_v34") || "{}");
+
+    const WA_EMOJIS = ["👍","✅","❤️","🙏","😊","😂","🔥","👏","💊","🏥","📦","📋","⚠️","📌","💰","📞","🕒","✨"];
+
+    function getTargetKey(type, id) { return `${type}:${id}`; }
+    function getPref(key) { return WA_LOCAL_PREFS[key] || { is_pinned: false, is_archived: false, is_muted: false, sound_tone: "default" }; }
+    function savePrefLocal(key, patch) {
+      WA_LOCAL_PREFS[key] = { ...getPref(key), ...patch };
+      localStorage.setItem("nabdh_chat_prefs_v34", JSON.stringify(WA_LOCAL_PREFS));
+      sbFetch("nabdh_chat_user_prefs", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ user_id: USER.id, target_key: key, ...WA_LOCAL_PREFS[key], updated_at: new Date().toISOString() })
+      }).catch(() => {});
+    }
+
+    function fmtBytes(b) {
+      b = Number(b || 0);
+      if (b < 1024) return b + " B";
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+      return (b / (1024 * 1024)).toFixed(2) + " MB";
+    }
+    function fmtTimeShort(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso).slice(11, 16);
+      return d.toLocaleTimeString("ar-YE", { hour: "2-digit", minute: "2-digit" });
+    }
+    function fmtDateLabel(iso) {
+      if (!iso) return "";
+      const day = String(iso).slice(0, 10);
+      const today = new Date().toISOString().slice(0, 10);
+      const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      if (day === today) return "اليوم";
+      if (day === yest) return "أمس";
+      return day;
+    }
+    function isUserOnline(u) {
+      if (!u || !u.last_seen_at) return false;
+      return (Date.now() - new Date(u.last_seen_at).getTime()) < 120000;
+    }
+    function formatLastSeen(u) {
+      if (!u) return "غير متصل";
+      if (u.hide_last_seen && !isManager()) return "الظهور مخفي";
+      if (isUserOnline(u)) return "متصل الآن";
+      if (!u.last_seen_at) return "غير متصل";
+      return "آخر ظهور " + fmtDateLabel(u.last_seen_at) + " " + fmtTimeShort(u.last_seen_at);
+    }
+    function avatarHtml(name, imgData, online, sizeStyle) {
+      const init = escapeHtml((name || "ن").trim().slice(0, 2));
+      return `<div class="wa-avatar" style="${sizeStyle || ''}">
+        ${imgData ? `<img src="${imgData}" alt="" />` : init}
+        ${online ? '<span class="wa-online-dot"></span>' : ''}
+      </div>`;
+    }
+
+    async function heartbeatPresence() {
+      if (!USER) return;
+      sbFetch(`nabdh_users?id=eq.${USER.id}`, { method: "PATCH", body: JSON.stringify({ last_seen_at: new Date().toISOString() }) }).catch(() => {});
+    }
+
     async function openChatTab() {
       await loadCoreMetadata();
-      if (isManager() || hasPerm("manage_chat")) document.getElementById("createGroupBtn").classList.remove("hidden");
-      renderChatContacts();
-      await loadChatMessages(false);
+      heartbeatPresence();
+      if (isManager() || hasPerm("manage_chat")) {
+        document.getElementById("createGroupBtn")?.classList.remove("hidden");
+      }
+      if (isManager()) {
+        document.getElementById("adminChatGovBtn")?.classList.remove("hidden");
+      }
+      // Build emoji tray once
+      const tray = document.getElementById("waEmojiTray");
+      if (tray && !tray.innerHTML) {
+        tray.innerHTML = WA_EMOJIS.map(e => `<button type="button" onclick="insertChatEmoji('${e}')">${e}</button>`).join("");
+      }
+      // Sync cloud prefs if table exists
+      const cloudPrefs = await sbFetch(`nabdh_chat_user_prefs?user_id=eq.${USER.id}`).catch(() => null);
+      if (Array.isArray(cloudPrefs)) {
+        cloudPrefs.forEach(p => { WA_LOCAL_PREFS[p.target_key] = { is_pinned: !!p.is_pinned, is_archived: !!p.is_archived, is_muted: !!p.is_muted, sound_tone: p.sound_tone || "default" }; });
+        localStorage.setItem("nabdh_chat_prefs_v34", JSON.stringify(WA_LOCAL_PREFS));
+      }
+      await refreshWaInboxData();
+      if (WA_VIEW === "conv" && ACTIVE_CHAT_TARGET?.id) {
+        await loadChatMessages(false);
+      } else {
+        backToWaHome();
+      }
     }
 
-    function renderChatContacts() {
-      const others = ALL_USERS.filter(u => u.id !== USER.id && u.is_active);
-      const grpPills = ALL_GROUPS.map(g => `<button class="chat-pill ${ACTIVE_CHAT_TARGET.type==='group' && ACTIVE_CHAT_TARGET.id===g.id ? 'active' : ''}" onclick="selectChatTarget('group',${g.id})">👥 ${escapeHtml(g.name)}</button>`);
-      const usrPills = others.map(u => `<button class="chat-pill ${ACTIVE_CHAT_TARGET.type==='dm' && ACTIVE_CHAT_TARGET.id===u.id ? 'active' : ''}" onclick="selectChatTarget('dm',${u.id})">👤 ${escapeHtml(u.full_name)}</button>`);
-      document.getElementById("chatContacts").innerHTML = [...grpPills, ...usrPills].join("");
+    async function refreshWaInboxData() {
+      const [recent, statuses] = await Promise.all([
+        sbFetch(`nabdh_messages?order=created_at.desc&limit=250`).catch(() => []),
+        sbFetch(`nabdh_chat_statuses?expires_at=gt.${new Date().toISOString()}&order=created_at.desc&limit=60`).catch(() => [])
+      ]);
+      WA_ALL_RECENT_MSGS = Array.isArray(recent) ? recent : [];
+      WA_STATUSES = Array.isArray(statuses) ? statuses : [];
+      // Cache inbox for offline viewing
+      try { localStorage.setItem("nabdh_chat_offline_inbox", JSON.stringify(WA_ALL_RECENT_MSGS.slice(0, 120))); } catch {}
+      // Mark undelivered messages addressed to me as delivered (real server confirmation)
+      const undelivered = WA_ALL_RECENT_MSGS.filter(m => m.receiver_id === USER.id && !m.delivered_at && !m.is_read);
+      if (undelivered.length) {
+        sbFetch(`nabdh_messages?receiver_id=eq.${USER.id}&delivered_at=is.null`, {
+          method: "PATCH", body: JSON.stringify({ delivered_at: new Date().toISOString() })
+        }).catch(() => {});
+      }
+      if (WA_VIEW === "home") renderWaHome();
     }
 
-    function selectChatTarget(type, id) {
+    function switchWaSubtab(tab) {
+      WA_SUBTAB = tab;
+      ["chats", "groups", "statuses"].forEach(t => document.getElementById("waSub-" + t)?.classList.toggle("active", t === tab));
+      renderWaHome();
+    }
+
+    function toggleShowArchived() {
+      WA_SHOW_ARCHIVED = !WA_SHOW_ARCHIVED;
+      const btn = document.getElementById("waArchToggleBtn");
+      if (btn) btn.textContent = WA_SHOW_ARCHIVED ? "العودة للكل" : "المؤرشفة";
+      renderWaHome();
+    }
+
+    function backToWaHome() {
+      WA_VIEW = "home";
+      clearSelectedMsgs();
+      document.getElementById("waConvView")?.classList.add("hidden");
+      document.getElementById("waHomeView")?.classList.remove("hidden");
+      renderWaHome();
+    }
+
+    function buildChatThreads() {
+      const threads = [];
+      const msgs = WA_ALL_RECENT_MSGS.length ? WA_ALL_RECENT_MSGS : JSON.parse(localStorage.getItem("nabdh_chat_offline_inbox") || "[]");
+      // Groups
+      ALL_GROUPS.forEach(g => {
+        const gMsgs = msgs.filter(m => (g.id === 1 ? (m.group_id === 1 || (!m.group_id && !m.receiver_id)) : m.group_id === g.id));
+        const last = gMsgs[0] || null;
+        const unread = gMsgs.filter(m => m.sender_id !== USER.id && !(Array.isArray(m.read_by) && m.read_by.includes(USER.id)) && !m.is_read).length;
+        const key = getTargetKey("group", g.id);
+        threads.push({
+          type: "group", id: g.id, key, name: g.name, avatar: g.avatar_data, online: false,
+          subtitle: g.description || (g.is_announcement_only ? "قناة إعلانات رسمية" : "مجموعة الصيدلية"),
+          lastMsg: last, lastTime: last ? last.created_at : "", unread, pref: getPref(key)
+        });
+      });
+      // Direct Messages with all active employees
+      ALL_USERS.filter(u => u.id !== USER.id && u.is_active).forEach(u => {
+        const dMsgs = msgs.filter(m => !m.group_id && ((m.sender_id === USER.id && m.receiver_id === u.id) || (m.sender_id === u.id && m.receiver_id === USER.id)));
+        const last = dMsgs[0] || null;
+        const unread = dMsgs.filter(m => m.sender_id === u.id && m.receiver_id === USER.id && !m.is_read).length;
+        const key = getTargetKey("dm", u.id);
+        threads.push({
+          type: "dm", id: u.id, key, name: u.full_name, avatar: u.avatar_data, online: isUserOnline(u),
+          subtitle: u.job_title || u.role, lastMsg: last, lastTime: last ? last.created_at : "", unread, pref: getPref(key)
+        });
+      });
+      // Sort: Pinned first, then latest message time descending
+      threads.sort((a, b) => {
+        if (!!a.pref.is_pinned !== !!b.pref.is_pinned) return a.pref.is_pinned ? -1 : 1;
+        return (b.lastTime || "").localeCompare(a.lastTime || "");
+      });
+      return threads;
+    }
+
+    function msgPreviewText(m) {
+      if (!m) return "ابدأ المحادثة الآن...";
+      if (m.is_deleted) return "🚫 تم حذف هذه الرسالة";
+      if (m.image_data) return "📷 " + (m.body || "صورة");
+      if (m.video_data) return "🎬 " + (m.body || "فيديو");
+      if (m.audio_data) return "🎤 رسالة صوتية" + (m.audio_duration ? ` (${m.audio_duration}ث)` : "");
+      if (m.file_data) return "📎 " + (m.file_name || "مستند");
+      return m.body || "";
+    }
+
+    function msgTickHtml(m) {
+      if (!m || m.sender_id !== USER.id) return "";
+      if (m._pending) return '<span class="tick-clock" title="قيد الإرسال">🕒</span>';
+      if (m._failed) return '<span style="color:#dc2626;font-weight:800;" title="فشل الإرسال">⚠️</span>';
+      if (m.is_read || m.read_at || (Array.isArray(m.read_by) && m.read_by.length > 0)) return '<span class="tick-read" title="تمت القراءة">✓✓</span>';
+      if (m.delivered_at) return '<span class="tick-delivered" title="تم الوصول">✓✓</span>';
+      return '<span class="tick-sent" title="أرسلت للخادم">✓</span>';
+    }
+
+    function renderWaHome() {
+      const listEl = document.getElementById("waHomeList");
+      const hitsEl = document.getElementById("waGlobalMsgHits");
+      const q = (document.getElementById("waGlobalSearch")?.value || "").trim().toLowerCase();
+
+      if (WA_SUBTAB === "statuses") {
+        hitsEl.classList.add("hidden");
+        const mySt = WA_STATUSES.filter(s => s.user_id === USER.id);
+        const otherSt = WA_STATUSES.filter(s => s.user_id !== USER.id);
+        listEl.innerHTML = `
+          <div class="wa-status-card" onclick="openPostStatusModal()">
+            ${avatarHtml(USER.full_name, USER.avatar_data, true)}
+            <div style="flex:1;">
+              <strong>+ إضافة حالة جديدة</strong>
+              <div style="font-size:0.75rem;color:#64748b;">نص أو صورة أو فيديو قصير لفريق الصيدلية (24 ساعة)</div>
+            </div>
+          </div>
+          ${mySt.length ? `<div style="padding:4px 12px;font-size:0.74rem;font-weight:800;color:var(--primary);">حالاتي (${mySt.length})</div>` : ''}
+          ${mySt.map(s => renderStatusRow(s)).join("")}
+          <div style="padding:4px 12px;font-size:0.74rem;font-weight:800;color:#6B3E2E;">حالات الموظفين (${otherSt.length})</div>
+          ${otherSt.map(s => renderStatusRow(s)).join("") || '<div style="text-align:center;color:#94a3b8;padding:24px;font-size:0.82rem;">لا توجد حالات نشطة حالياً</div>'}
+        `;
+        return;
+      }
+
+      const threads = buildChatThreads();
+      const totalUnread = threads.reduce((acc, t) => acc + (t.pref.is_archived ? 0 : t.unread), 0);
+      const badge = document.getElementById("waTotalUnreadBadge");
+      if (badge) badge.innerHTML = totalUnread ? `<span class="wa-unread-badge" style="margin-right:4px;">${totalUnread}</span>` : "";
+
+      // Global message/document/link search
+      if (q) {
+        const hitMsgs = WA_ALL_RECENT_MSGS.filter(m => !m.is_deleted && (
+          (m.body || "").toLowerCase().includes(q) || (m.file_name || "").toLowerCase().includes(q) || (q === "مثبت" && m.is_pinned)
+        )).slice(0, 12);
+        if (hitMsgs.length) {
+          hitsEl.classList.remove("hidden");
+          hitsEl.innerHTML = `<div style="font-size:0.73rem;font-weight:800;color:var(--primary);margin-bottom:4px;">نتائج الرسائل والملفات (${hitMsgs.length})</div>` +
+            hitMsgs.map(m => {
+              const s = ALL_USERS.find(u => u.id === m.sender_id);
+              const tType = m.group_id ? "group" : "dm";
+              const tId = m.group_id || (m.sender_id === USER.id ? m.receiver_id : m.sender_id);
+              return `<div style="padding:5px 0;border-bottom:1px dashed #EAD7CC;font-size:0.77rem;cursor:pointer;" onclick="openChatConversation('${tType}',${tId})">
+                <strong>${escapeHtml(s ? s.full_name : 'موظف')}:</strong> ${escapeHtml(msgPreviewText(m).slice(0, 70))} <span style="color:#8A5A44;font-size:0.68rem;">(${fmtTimeShort(m.created_at)})</span>
+              </div>`;
+            }).join("");
+        } else { hitsEl.classList.add("hidden"); }
+      } else { hitsEl.classList.add("hidden"); }
+
+      const filtered = threads.filter(t => {
+        if (WA_SUBTAB === "groups" && t.type !== "group") return false;
+        if (!q && !!t.pref.is_archived !== WA_SHOW_ARCHIVED) return false;
+        if (q && !t.name.toLowerCase().includes(q) && !msgPreviewText(t.lastMsg).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      listEl.innerHTML = filtered.map(t => {
+        const draft = WA_DRAFTS[t.key];
+        const prev = draft ? `<span style="color:#dc2626;font-weight:700;">مسودة:</span> ${escapeHtml(draft)}` : `${msgTickHtml(t.lastMsg)} ${escapeHtml(msgPreviewText(t.lastMsg))}`;
+        return `<div class="wa-chat-row ${t.pref.is_pinned ? 'pinned' : ''}" onclick="openChatConversation('${t.type}',${t.id})">
+          ${avatarHtml(t.type === 'group' ? '👥' : t.name, t.avatar, t.online)}
+          <div class="wa-row-main">
+            <div class="wa-row-top">
+              <div class="wa-row-name">${t.pref.is_pinned ? '📌 ' : ''}${escapeHtml(t.name)} ${t.pref.is_muted ? '🔇' : ''}</div>
+              <div class="wa-row-time">${fmtTimeShort(t.lastTime)}</div>
+            </div>
+            <div class="wa-row-bot">
+              <div class="wa-row-prev">${prev}</div>
+              ${t.unread ? `<span class="wa-unread-badge">${t.unread}</span>` : ''}
+            </div>
+          </div>
+        </div>`;
+      }).join("") || `<div style="text-align:center;color:#94a3b8;padding:32px;font-size:0.84rem;">${WA_SHOW_ARCHIVED ? 'لا توجد محادثات مؤرشفة' : 'لا توجد محادثات مطابقة'}</div>`;
+    }
+
+    function renderStatusRow(s) {
+      const u = ALL_USERS.find(x => x.id === s.user_id);
+      const viewers = Array.isArray(s.viewers) ? s.viewers.length : 0;
+      return `<div class="wa-status-card" onclick="viewStatusModal(${s.id})">
+        ${avatarHtml(u ? u.full_name : 'ن', u?.avatar_data, false, 'border:2.5px solid var(--primary-light);')}
+        <div style="flex:1;min-width:0;">
+          <strong>${escapeHtml(u ? u.full_name : 'موظف')}</strong>
+          <div style="font-size:0.75rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.body || (s.media_type === 'image' ? '📷 حالة مصورة' : '🎬 فيديو قصير'))}</div>
+        </div>
+        <span style="font-size:0.7rem;color:#8A5A44;">${fmtTimeShort(s.created_at)} • 👁️ ${viewers}</span>
+      </div>`;
+    }
+
+    function openChatConversation(type, id) {
       ACTIVE_CHAT_TARGET = { type, id };
-      renderChatContacts();
+      WA_VIEW = "conv";
+      WA_CHAT_LIMIT = 60;
+      clearSelectedMsgs();
+      cancelEditChatMsg();
+      document.getElementById("waHomeView")?.classList.add("hidden");
+      document.getElementById("waConvView")?.classList.remove("hidden");
+      // Restore draft for this conversation
+      const key = getTargetKey(type, id);
+      const inp = document.getElementById("chatInput");
+      if (inp) { inp.value = WA_DRAFTS[key] || ""; autoResizeChatInput(); }
+      updateConvHeader();
       loadChatMessages(false);
     }
 
-    async function loadChatMessages(silent) {
-      const q = ACTIVE_CHAT_TARGET.type === "group"
-        ? (ACTIVE_CHAT_TARGET.id === 1 ? "nabdh_messages?or=(group_id.eq.1,and(group_id.is.null,receiver_id.is.null))&order=created_at.asc&limit=100" : `nabdh_messages?group_id=eq.${ACTIVE_CHAT_TARGET.id}&order=created_at.asc&limit=100`)
-        : `nabdh_messages?group_id=is.null&or=(and(sender_id.eq.${USER.id},receiver_id.eq.${ACTIVE_CHAT_TARGET.id}),and(sender_id.eq.${ACTIVE_CHAT_TARGET.id},receiver_id.eq.${USER.id}))&order=created_at.asc&limit=100`;
-      CHAT_MSGS_CACHE = await sbFetch(q).catch(() => []);
-      if (ACTIVE_CHAT_TARGET.type === "dm" && CHAT_MSGS_CACHE.some(m => m.receiver_id === USER.id && !m.is_read)) {
-        sbFetch(`nabdh_messages?sender_id=eq.${ACTIVE_CHAT_TARGET.id}&receiver_id=eq.${USER.id}&is_read=eq.false`, { method: "PATCH", body: JSON.stringify({ is_read: true }) }).catch(() => {});
+    function updateConvHeader() {
+      const avEl = document.getElementById("waConvAvatar");
+      const titleEl = document.getElementById("waConvTitle");
+      const subEl = document.getElementById("waConvSub");
+      if (ACTIVE_CHAT_TARGET.type === "group") {
+        const g = ALL_GROUPS.find(x => x.id === ACTIVE_CHAT_TARGET.id);
+        avEl.innerHTML = g?.avatar_data ? `<img src="${g.avatar_data}" />` : "👥";
+        titleEl.textContent = g ? g.name : "مجموعة";
+        const mCount = Array.isArray(g?.member_ids) && g.member_ids.length ? g.member_ids.length : ALL_USERS.filter(u => u.is_active).length;
+        subEl.textContent = WA_OTHER_TYPING_TEXT || `${mCount} عضو • ${g?.is_announcement_only ? 'إعلانات الإدارة' : (g?.description || 'مجموعة رسمية')}`;
+      } else {
+        const u = ALL_USERS.find(x => x.id === ACTIVE_CHAT_TARGET.id);
+        avEl.innerHTML = u?.avatar_data ? `<img src="${u.avatar_data}" />` : escapeHtml((u?.full_name || "م").slice(0, 2));
+        titleEl.textContent = u ? u.full_name : "موظف";
+        subEl.textContent = WA_OTHER_TYPING_TEXT || formatLastSeen(u);
       }
+    }
+
+    async function loadOlderChatMessages() {
+      WA_CHAT_LIMIT += 60;
+      await loadChatMessages(true);
+    }
+
+    async function loadChatMessages(silent) {
+      if (!ACTIVE_CHAT_TARGET?.id) return;
+      const key = getTargetKey(ACTIVE_CHAT_TARGET.type, ACTIVE_CHAT_TARGET.id);
+      const q = ACTIVE_CHAT_TARGET.type === "group"
+        ? (ACTIVE_CHAT_TARGET.id === 1
+            ? `nabdh_messages?or=(group_id.eq.1,and(group_id.is.null,receiver_id.is.null))&order=created_at.desc&limit=${WA_CHAT_LIMIT}`
+            : `nabdh_messages?group_id=eq.${ACTIVE_CHAT_TARGET.id}&order=created_at.desc&limit=${WA_CHAT_LIMIT}`)
+        : `nabdh_messages?group_id=is.null&or=(and(sender_id.eq.${USER.id},receiver_id.eq.${ACTIVE_CHAT_TARGET.id}),and(sender_id.eq.${ACTIVE_CHAT_TARGET.id},receiver_id.eq.${USER.id}))&order=created_at.desc&limit=${WA_CHAT_LIMIT}`;
+
+      let fetched = null;
+      try {
+        const rows = await sbFetch(q);
+        fetched = Array.isArray(rows) ? rows.reverse() : [];
+        try { localStorage.setItem("nabdh_chat_cache_" + key, JSON.stringify(fetched.slice(-80))); } catch {}
+      } catch {
+        fetched = JSON.parse(localStorage.getItem("nabdh_chat_cache_" + key) || "[]");
+      }
+      CHAT_MSGS_CACHE = fetched;
+
+      // Show "Load older" if limit reached
+      document.getElementById("waLoadOlderBtn")?.classList.toggle("hidden", CHAT_MSGS_CACHE.length < WA_CHAT_LIMIT);
+
+      // Real Read Receipts (DM & Group)
+      if (ACTIVE_CHAT_TARGET.type === "dm") {
+        const unreadDms = CHAT_MSGS_CACHE.filter(m => m.sender_id === ACTIVE_CHAT_TARGET.id && m.receiver_id === USER.id && !m.is_read);
+        if (unreadDms.length && !USER.hide_read_receipts) {
+          const nowIso = new Date().toISOString();
+          sbFetch(`nabdh_messages?sender_id=eq.${ACTIVE_CHAT_TARGET.id}&receiver_id=eq.${USER.id}&is_read=eq.false`, {
+            method: "PATCH", body: JSON.stringify({ is_read: true, read_at: nowIso, delivered_at: nowIso })
+          }).catch(() => {});
+        }
+      } else {
+        // Group read receipts for announcements/messages
+        const unreadGrp = CHAT_MSGS_CACHE.filter(m => m.sender_id !== USER.id && !(Array.isArray(m.read_by) && m.read_by.includes(USER.id))).slice(-10);
+        unreadGrp.forEach(m => {
+          const nextReadBy = [...new Set([...(Array.isArray(m.read_by) ? m.read_by : []), USER.id])];
+          sbFetch(`nabdh_messages?id=eq.${m.id}`, { method: "PATCH", body: JSON.stringify({ read_by: nextReadBy }) }).catch(() => {});
+        });
+      }
+
+      // Poll typing indicator
+      const typingRows = await sbFetch(`nabdh_chat_typing?target_key=eq.${encodeURIComponent(key)}&user_id=neq.${USER.id}&updated_at=gt.${new Date(Date.now() - 8000).toISOString()}`).catch(() => []);
+      if (Array.isArray(typingRows) && typingRows.length) {
+        const tu = ALL_USERS.find(x => x.id === typingRows[0].user_id);
+        WA_OTHER_TYPING_TEXT = `✍️ ${tu ? tu.full_name : 'موظف'} يكتب الآن...`;
+      } else {
+        WA_OTHER_TYPING_TEXT = "";
+      }
+      updateConvHeader();
       renderChatBox(silent);
     }
 
     function renderChatBox(silent) {
       const box = document.getElementById("chatBox");
+      if (!box) return;
       const q = (document.getElementById("chatSearchInp")?.value || "").trim().toLowerCase();
-      const pinned = CHAT_MSGS_CACHE.find(m => m.is_pinned);
+      const pinned = [...CHAT_MSGS_CACHE].reverse().find(m => m.is_pinned && !m.is_deleted);
       const pinBar = document.getElementById("chatPinnedBar");
-      if (pinned) { pinBar.textContent = "📌 رسالة مثبتة: " + (pinned.body || "مرفق"); pinBar.classList.remove("hidden"); }
-      else pinBar.classList.add("hidden");
+      if (pinned) {
+        document.getElementById("chatPinnedText").textContent = "📌 مثبتة: " + msgPreviewText(pinned).slice(0, 60);
+        pinBar.classList.remove("hidden");
+      } else {
+        pinBar.classList.add("hidden");
+      }
 
-      const list = CHAT_MSGS_CACHE.filter(m => !q || (m.body||"").toLowerCase().includes(q) || (m.file_name||"").toLowerCase().includes(q));
-      box.innerHTML = list.map(m => {
+      // Merge queued offline & failed local messages for this conversation
+      const key = getTargetKey(ACTIVE_CHAT_TARGET.type, ACTIVE_CHAT_TARGET.id);
+      const offlineQ = JSON.parse(localStorage.getItem("nabdh_offline_queue") || "[]")
+        .filter(it => it.path === "nabdh_messages" && getTargetKey(it.body.group_id ? "group" : "dm", it.body.group_id || it.body.receiver_id) === key)
+        .map(it => ({ ...it.body, id: it.idempotencyKey, created_at: new Date().toISOString(), _pending: true }));
+      const failedQ = WA_FAILED_LOCAL_MSGS.filter(it => it._targetKey === key);
+
+      const combined = [...CHAT_MSGS_CACHE, ...offlineQ, ...failedQ]
+        .filter(m => !q || (m.body || "").toLowerCase().includes(q) || (m.file_name || "").toLowerCase().includes(q));
+
+      let lastDate = "";
+      const chunks = [];
+      combined.forEach(m => {
+        const dLbl = fmtDateLabel(m.created_at);
+        if (dLbl && dLbl !== lastDate) {
+          chunks.push(`<div class="wa-date-sep">${dLbl}</div>`);
+          lastDate = dLbl;
+        }
         const isMe = m.sender_id === USER.id;
         const sender = ALL_USERS.find(u => u.id === m.sender_id);
         const rep = m.reply_to_id ? CHAT_MSGS_CACHE.find(x => x.id === m.reply_to_id) : null;
-        return `<div class="bubble ${isMe ? 'me' : 'other'}">
-          ${!isMe ? `<div class="bubble-sender">${escapeHtml(sender ? sender.full_name : 'موظف')}</div>` : ''}
-          ${rep ? `<div class="bubble-reply">↩️ ${escapeHtml((rep.body||'مرفق').slice(0,60))}</div>` : ''}
-          ${m.image_data ? `<img class="bubble-img" src="${m.image_data}" onclick="openImgViewer(this.src)" />` : ''}
-          ${m.audio_data ? `<audio controls src="${m.audio_data}" style="max-width:220px;height:36px;"></audio>` : ''}
-          ${m.file_data ? `<a href="${m.file_data}" download="${escapeHtml(m.file_name||'file')}" style="display:block;color:var(--primary);font-weight:700;margin:4px 0;">📎 تنزيل: ${escapeHtml(m.file_name||'ملف')}</a>` : ''}
-          ${m.body ? `<div>${escapeHtml(m.body)}</div>` : ''}
+        const selCls = WA_SELECTED_IDS.has(String(m.id)) ? "selected" : "";
+
+        if (m.is_deleted) {
+          chunks.push(`<div class="bubble ${isMe ? 'me' : 'other'} deleted">
+            <div>🚫 تم حذف هذه الرسالة</div>
+            <div class="bubble-meta"><span>${fmtTimeShort(m.created_at)}</span></div>
+          </div>`);
+          return;
+        }
+
+        const safeSnippet = escapeHtml((m.body || m.file_name || 'مرفق').slice(0, 35)).replace(/'/g, "");
+        const audioId = "aud_" + String(m.id).replace(/[^a-zA-Z0-9]/g, "");
+        chunks.push(`<div class="bubble ${isMe ? 'me' : 'other'} ${selCls}" id="msg_${m.id}">
+          ${!isMe && ACTIVE_CHAT_TARGET.type === 'group' ? `<div class="bubble-sender">${escapeHtml(sender ? sender.full_name : 'موظف')}</div>` : ''}
+          ${m.forwarded_from ? `<div class="bubble-fwd">↪️ رسالة محوّلة</div>` : ''}
+          ${rep ? `<div class="bubble-reply" onclick="document.getElementById('msg_${rep.id}')?.scrollIntoView({behavior:'smooth',block:'center'})">↩️ ${escapeHtml(msgPreviewText(rep).slice(0, 65))}</div>` : ''}
+          ${m.image_data ? `<img class="bubble-img" loading="lazy" src="${m.image_data}" onclick="openImgViewer(this.src, ${JSON.stringify(m.id)})" />` : ''}
+          ${m.video_data ? `<video controls preload="metadata" src="${m.video_data}" style="max-width:100%;max-height:220px;border-radius:8px;display:block;margin:4px 0;"></video>` : ''}
+          ${m.audio_data ? `<div class="wa-audio-wrap">
+            <audio id="${audioId}" controls src="${m.audio_data}" style="max-width:200px;height:34px;"></audio>
+            <button class="wa-speed-btn" onclick="cycleAudioSpeed('${audioId}', this)">1x</button>
+          </div>` : ''}
+          ${m.file_data ? `<div class="bubble-file-card">
+            <div style="font-weight:800;font-size:0.8rem;color:#2B1A14;">📄 ${escapeHtml(m.file_name || 'مستند')}</div>
+            <div style="font-size:0.7rem;color:#8A5A44;margin:2px 0 6px;">${escapeHtml((m.file_name||'').split('.').pop().toUpperCase())} ${m.file_size ? '• ' + fmtBytes(m.file_size) : ''} • ${fmtDateLabel(m.created_at)}</div>
+            <div style="display:flex;gap:6px;">
+              <a class="btn btn-sm btn-accent" href="${m.file_data}" download="${escapeHtml(m.file_name || 'file')}" style="text-decoration:none;">⬇️ تنزيل</a>
+              <button class="btn btn-sm btn-outline" onclick="shareMediaPayload('${escapeHtml(m.file_name||'ملف')}', ${JSON.stringify(m.body || '')})">مشاركة</button>
+            </div>
+          </div>` : ''}
+          ${m.body ? `<div style="white-space:pre-wrap;">${linkifySafe(escapeHtml(m.body))}</div>` : ''}
+          ${m.linked_tab ? `<button class="bubble-deep-link" onclick="openTab('${escapeHtml(m.linked_tab)}')">🔗 فتح ${escapeHtml(m.linked_label || 'الصفحة المرتبطة')}</button>` : ''}
+          ${m._failed ? `<div style="margin-top:5px;"><button class="btn btn-sm btn-danger" onclick="retryFailedChatMsg('${m.id}')">🔄 إعادة المحاولة</button></div>` : ''}
           <div class="bubble-meta">
-            <span>${(m.created_at||"").slice(11,16)} ${m.is_edited ? '(معدلة)' : ''} ${isMe ? (m.is_read ? '✓✓' : '✓') : ''}</span>
-            <span>
-              <button style="border:none;background:none;cursor:pointer;font-size:0.7rem;" onclick="setChatReply(${m.id}, '${escapeHtml((m.body||'مرفق').slice(0,35))}')">رد</button>
-              ${isManager() ? `<button style="border:none;background:none;cursor:pointer;font-size:0.7rem;" onclick="togglePinMsg(${m.id},${!m.is_pinned})">📌</button>` : ''}
-              ${(isMe || isManager()) ? `<button style="border:none;background:none;cursor:pointer;font-size:0.7rem;color:#dc2626;" onclick="deleteChatMsg(${m.id})">حذف</button>` : ''}
-            </span>
+            <span>${fmtTimeShort(m.created_at)} ${m.is_edited ? '(معدلة)' : ''} ${m.is_pinned ? '📌' : ''} ${msgTickHtml(m)}</span>
+            ${!m._pending && !m._failed ? `<span class="wa-msg-actions">
+              <button title="تحديد" onclick="toggleSelectMsg('${m.id}')">☑️</button>
+              <button title="رد" onclick="setChatReply(${m.id}, '${safeSnippet}')">↩️</button>
+              <button title="إعادة توجيه" onclick="openForwardModal([${m.id}])">↪️</button>
+              ${m.body ? `<button title="نسخ" onclick="copyTextToClipboard(${JSON.stringify(m.body)})">📋</button>` : ''}
+              ${isMe && m.body ? `<button title="تعديل" onclick="startEditChatMsg(${m.id})">✏️</button>` : ''}
+              ${(isManager() || ACTIVE_CHAT_TARGET.type === 'group') ? `<button title="تثبيت" onclick="togglePinMsg(${m.id},${!m.is_pinned})">📌</button>` : ''}
+              ${ACTIVE_CHAT_TARGET.type === 'group' ? `<button title="من قرأ" onclick="showMsgReadInfo(${m.id})">👁️</button>` : ''}
+              ${(isMe || isManager()) ? `<button title="حذف" style="color:#dc2626;" onclick="deleteChatMsg(${m.id})">🗑️</button>` : ''}
+            </span>` : ''}
           </div>
-        </div>`;
-      }).join("") || '<div style="text-align:center;color:#64748b;margin-top:40px;">لا توجد رسائل بعد</div>';
+        </div>`);
+      });
+
+      box.innerHTML = chunks.join("") || '<div style="text-align:center;color:#64748b;margin-top:60px;">لا توجد رسائل في هذه المحادثة بعد — ابدأ بالكتابة أدناه</div>';
       if (!silent) box.scrollTop = box.scrollHeight;
     }
 
-    function openImgViewer(src) {
+    function linkifySafe(escapedText) {
+      return escapedText.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" style="color:#9E2A1C;text-decoration:underline;">$1</a>');
+    }
+
+    function cycleAudioSpeed(audioId, btn) {
+      const a = document.getElementById(audioId);
+      if (!a) return;
+      const speeds = [1, 1.5, 2];
+      const next = speeds[(speeds.indexOf(a.playbackRate) + 1) % speeds.length];
+      a.playbackRate = next;
+      btn.textContent = next + "x";
+    }
+
+    function copyTextToClipboard(txt) {
+      navigator.clipboard?.writeText(txt).then(() => showToast("📋 تم النسخ", "تم نسخ النص إلى الحافظة")).catch(() => alert(txt));
+    }
+
+    async function shareMediaPayload(title, text) {
+      if (navigator.share) {
+        try { await navigator.share({ title, text: text || title }); return; } catch {}
+      }
+      copyTextToClipboard(text || title);
+    }
+
+    function openImgViewer(src, msgId) {
       document.getElementById("imgViewerSrc").src = src;
       document.getElementById("imgViewerDl").href = src;
       document.getElementById("imgViewerBg").classList.remove("hidden");
     }
+
+    function toggleInChatSearch() {
+      const r = document.getElementById("waInChatSearchRow");
+      r.classList.toggle("hidden");
+      if (r.classList.contains("hidden")) { document.getElementById("chatSearchInp").value = ""; renderChatBox(true); }
+      else document.getElementById("chatSearchInp").focus();
+    }
+
+    function toggleEmojiTray() { document.getElementById("waEmojiTray")?.classList.toggle("hidden"); }
+    function insertChatEmoji(e) {
+      const inp = document.getElementById("chatInput");
+      inp.value += e;
+      onChatInputChanged();
+      inp.focus();
+    }
+
+    function autoResizeChatInput() {
+      const inp = document.getElementById("chatInput");
+      if (!inp) return;
+      inp.style.height = "auto";
+      inp.style.height = Math.min(110, inp.scrollHeight) + "px";
+    }
+
+    function onChatInputChanged() {
+      autoResizeChatInput();
+      if (!ACTIVE_CHAT_TARGET?.id) return;
+      const key = getTargetKey(ACTIVE_CHAT_TARGET.type, ACTIVE_CHAT_TARGET.id);
+      const val = document.getElementById("chatInput").value;
+      if (val.trim()) WA_DRAFTS[key] = val;
+      else delete WA_DRAFTS[key];
+      localStorage.setItem("nabdh_chat_drafts_v34", JSON.stringify(WA_DRAFTS));
+
+      // Throttled typing indicator ping
+      clearTimeout(WA_TYPING_TIMEOUT);
+      WA_TYPING_TIMEOUT = setTimeout(() => {
+        if (!val.trim()) return;
+        sbFetch("nabdh_chat_typing", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({ user_id: USER.id, target_key: key, updated_at: new Date().toISOString() })
+        }).catch(() => {});
+      }, 600);
+    }
+
+    // Multi-select
+    function toggleSelectMsg(id) {
+      const k = String(id);
+      if (WA_SELECTED_IDS.has(k)) WA_SELECTED_IDS.delete(k);
+      else WA_SELECTED_IDS.add(k);
+      const bar = document.getElementById("waSelectBar");
+      document.getElementById("waSelectCount").textContent = `تم تحديد ${WA_SELECTED_IDS.size}`;
+      bar.classList.toggle("hidden", WA_SELECTED_IDS.size === 0);
+      renderChatBox(true);
+    }
+    function clearSelectedMsgs() {
+      WA_SELECTED_IDS.clear();
+      document.getElementById("waSelectBar")?.classList.add("hidden");
+    }
+    function copySelectedMsgs() {
+      const texts = CHAT_MSGS_CACHE.filter(m => WA_SELECTED_IDS.has(String(m.id))).map(m => m.body || m.file_name || "").filter(Boolean);
+      copyTextToClipboard(texts.join("\n"));
+      clearSelectedMsgs();
+      renderChatBox(true);
+    }
+    function forwardSelectedMsgs() {
+      const ids = [...WA_SELECTED_IDS].map(Number).filter(Boolean);
+      if (ids.length) openForwardModal(ids);
+    }
+    async function deleteSelectedMsgs() {
+      const ids = [...WA_SELECTED_IDS].map(Number).filter(Boolean);
+      if (!ids.length || !confirm(`حذف ${ids.length} رسالة محددة؟`)) return;
+      for (const id of ids) {
+        await sbFetch(`nabdh_messages?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ is_deleted: true, body: "", image_data: null, file_data: null, audio_data: null, video_data: null, deleted_by: USER.id }) }).catch(() => {});
+      }
+      clearSelectedMsgs();
+      await loadChatMessages(true);
+      showToast("🗑️ تم الحذف", "تم حذف الرسائل المحددة وفق سياسة التدقيق");
+    }
+
+    // Reply & Edit
     function setChatReply(id, txt) {
       REPLY_TO_MSG = id;
-      document.getElementById("chatReplyText").textContent = "رد على: " + txt;
+      document.getElementById("chatReplyText").textContent = "↩️ رد على: " + txt;
       document.getElementById("chatReplyBar").classList.remove("hidden");
     }
-    function clearChatReply() { REPLY_TO_MSG = null; document.getElementById("chatReplyBar").classList.add("hidden"); }
-    function clearChatAttachment() {
-      PENDING_ATTACH = null;
-      document.getElementById("chatPhotoInput").value = "";
-      document.getElementById("chatFileInput").value = "";
-      document.getElementById("chatAttachPreview").classList.add("hidden");
+    function clearChatReply() { REPLY_TO_MSG = null; document.getElementById("chatReplyBar")?.classList.add("hidden"); }
+
+    function startEditChatMsg(id) {
+      const m = CHAT_MSGS_CACHE.find(x => x.id === id);
+      if (!m) return;
+      WA_EDITING_MSG_ID = id;
+      document.getElementById("chatEditText").textContent = "✏️ تعديل الرسالة...";
+      document.getElementById("chatEditBar").classList.remove("hidden");
+      const inp = document.getElementById("chatInput");
+      inp.value = m.body || "";
+      autoResizeChatInput();
+      inp.focus();
     }
+    function cancelEditChatMsg() {
+      WA_EDITING_MSG_ID = null;
+      document.getElementById("chatEditBar")?.classList.add("hidden");
+    }
+
+    // Multi-Photo / Video / File / Voice Attachments
+    function clearChatAttachment() {
+      WA_PENDING_MEDIA = [];
+      PENDING_ATTACH = null;
+      const p = document.getElementById("chatPhotoInput"); if (p) p.value = "";
+      const c = document.getElementById("chatCameraInput"); if (c) c.value = "";
+      const f = document.getElementById("chatFileInput"); if (f) f.value = "";
+      document.getElementById("chatAttachPreview")?.classList.add("hidden");
+      document.getElementById("waAttachStrip").innerHTML = "";
+    }
+
+    function renderAttachStrip() {
+      const box = document.getElementById("chatAttachPreview");
+      const strip = document.getElementById("waAttachStrip");
+      if (!WA_PENDING_MEDIA.length) { box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+      document.getElementById("chatAttachLabel").textContent = `جاهز للإرسال (${WA_PENDING_MEDIA.length}) — يمكنك كتابة تعليق قبل الإرسال`;
+      strip.innerHTML = WA_PENDING_MEDIA.map((item, idx) => `
+        <div class="wa-attach-thumb">
+          ${item.type === 'image' ? `<img src="${item.data}" />` : item.type === 'audio' ? `<audio controls src="${item.data}" style="width:130px;height:28px;"></audio>` : `<div style="font-size:1.3rem;">${item.type==='video'?'🎬':'📄'}</div>`}
+          <div style="max-width:75px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.name)}</div>
+          <button class="btn btn-sm btn-danger" style="padding:1px 5px;font-size:0.65rem;margin-top:2px;" onclick="removePendingMedia(${idx})">✕</button>
+        </div>
+      `).join("");
+    }
+    function removePendingMedia(idx) { WA_PENDING_MEDIA.splice(idx, 1); renderAttachStrip(); }
 
     function compressPhoto(file) {
       return new Promise((res, rej) => {
@@ -2064,11 +2741,11 @@
         r.onload = () => {
           const img = new Image();
           img.onload = () => {
-            let w = img.width, h = img.height, max = 960;
-            if (w > max || h > max) { if (w >= h) { h = Math.round(h*max/w); w = max; } else { w = Math.round(w*max/h); h = max; } }
+            let w = img.width, h = img.height, max = 1080;
+            if (w > max || h > max) { if (w >= h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
             const c = document.createElement("canvas"); c.width = w; c.height = h;
             c.getContext("2d").drawImage(img, 0, 0, w, h);
-            res(c.toDataURL("image/jpeg", 0.72));
+            res(c.toDataURL("image/jpeg", 0.74));
           };
           img.onerror = rej; img.src = r.result;
         };
@@ -2076,115 +2753,460 @@
       });
     }
 
-    async function onChatPhotoPicked(ev) {
-      const f = ev.target.files?.[0]; if (!f) return;
-      const dataUrl = await compressPhoto(f);
-      PENDING_ATTACH = { type: "image", data: dataUrl, name: f.name };
-      document.getElementById("chatAttachLabel").textContent = "📷 صورة جاهزة للإرسال: " + f.name;
-      document.getElementById("chatAttachPreview").classList.remove("hidden");
+    async function onChatPhotosPicked(ev) {
+      const files = Array.from(ev.target.files || []).slice(0, 6);
+      if (!files.length) return;
+      document.getElementById("waUploadProgress")?.classList.remove("hidden");
+      for (const f of files) {
+        try {
+          const dataUrl = await compressPhoto(f);
+          WA_PENDING_MEDIA.push({ type: "image", data: dataUrl, name: f.name, size: f.size, mime: "image/jpeg" });
+        } catch (e) { showToast("⚠️ تعذر ضغط صورة", f.name); }
+      }
+      document.getElementById("waUploadProgress")?.classList.add("hidden");
+      renderAttachStrip();
     }
 
     function onChatFilePicked(ev) {
       const f = ev.target.files?.[0]; if (!f) return;
-      if (f.size > 4 * 1024 * 1024) return alert("الحد الأقصى لحجم الملف 4 ميجابايت");
+      if (f.size > 6 * 1024 * 1024) return alert("الحد الأقصى لحجم الملف أو الفيديو هو 6 ميجابايت لضمان السرعة.");
       const r = new FileReader();
       r.onload = () => {
-        PENDING_ATTACH = { type: "file", data: r.result, name: f.name, mime: f.type };
-        document.getElementById("chatAttachLabel").textContent = "📎 ملف جاهز: " + f.name;
-        document.getElementById("chatAttachPreview").classList.remove("hidden");
+        const isVid = (f.type || "").startsWith("video/");
+        WA_PENDING_MEDIA.push({ type: isVid ? "video" : "file", data: r.result, name: f.name, mime: f.type, size: f.size });
+        renderAttachStrip();
       };
       r.readAsDataURL(f);
     }
 
     async function toggleVoiceRecord() {
-      const btn = document.getElementById("voiceRecBtn");
-      if (MEDIA_REC && MEDIA_REC.state === "recording") {
-        MEDIA_REC.stop();
-        btn.classList.remove("rec"); btn.textContent = "🎤";
-        return;
-      }
+      if (MEDIA_REC && MEDIA_REC.state === "recording") { stopVoiceRecord(); return; }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         AUDIO_CHUNKS = [];
+        WA_VOICE_CANCELED = false;
+        WA_VOICE_SECONDS = 0;
         MEDIA_REC = new MediaRecorder(stream);
         MEDIA_REC.ondataavailable = e => AUDIO_CHUNKS.push(e.data);
         MEDIA_REC.onstop = () => {
           stream.getTracks().forEach(t => t.stop());
+          clearInterval(WA_VOICE_TIMER_INT);
+          document.getElementById("waVoiceRecBar")?.classList.add("hidden");
+          const btn = document.getElementById("voiceRecBtn");
+          if (btn) { btn.classList.remove("rec"); btn.textContent = "🎤"; }
+          if (WA_VOICE_CANCELED) return;
           const blob = new Blob(AUDIO_CHUNKS, { type: "audio/webm" });
           const r = new FileReader();
           r.onload = () => {
-            PENDING_ATTACH = { type: "audio", data: r.result, name: "رسالة صوتية" };
-            document.getElementById("chatAttachLabel").textContent = "🎤 رسالة صوتية جاهزة للإرسال";
-            document.getElementById("chatAttachPreview").classList.remove("hidden");
+            WA_PENDING_MEDIA.push({ type: "audio", data: r.result, name: `صوتية (${WA_VOICE_SECONDS}ث)`, duration: WA_VOICE_SECONDS, size: blob.size });
+            renderAttachStrip();
           };
           r.readAsDataURL(blob);
         };
         MEDIA_REC.start();
+        const btn = document.getElementById("voiceRecBtn");
         btn.classList.add("rec"); btn.textContent = "⏹️";
+        document.getElementById("waVoiceRecBar")?.classList.remove("hidden");
+        WA_VOICE_TIMER_INT = setInterval(() => {
+          WA_VOICE_SECONDS++;
+          const mm = String(Math.floor(WA_VOICE_SECONDS / 60)).padStart(2, "0");
+          const ss = String(WA_VOICE_SECONDS % 60).padStart(2, "0");
+          document.getElementById("waVoiceTimer").textContent = `🔴 جاري التسجيل... ${mm}:${ss}`;
+        }, 1000);
       } catch (e) { alert("تعذر الوصول للميكروفون: " + e.message); }
     }
+    function stopVoiceRecord() { if (MEDIA_REC && MEDIA_REC.state === "recording") MEDIA_REC.stop(); }
+    function cancelVoiceRecord() { WA_VOICE_CANCELED = true; stopVoiceRecord(); showToast("🎤 تم إلغاء التسجيل", "لم يتم إرسال الصوتية"); }
 
-    async function sendChatMsg() {
+    async function sendChatMsg(extraFields) {
+      if (WA_SENDING_LOCK) return;
       const inp = document.getElementById("chatInput");
-      const body = inp.value.trim();
-      if (!body && !PENDING_ATTACH) return;
+      const body = (inp ? inp.value.trim() : "");
+      if (!body && !WA_PENDING_MEDIA.length && !extraFields) return;
+
       const grp = ACTIVE_CHAT_TARGET.type === "group" ? ALL_GROUPS.find(g => g.id === ACTIVE_CHAT_TARGET.id) : null;
       if (grp && grp.is_announcement_only && !isManager()) return alert("هذه المجموعة مخصصة لإعلانات الإدارة فقط.");
 
-      const payload = {
-        sender_id: USER.id,
-        receiver_id: ACTIVE_CHAT_TARGET.type === "dm" ? ACTIVE_CHAT_TARGET.id : null,
-        group_id: ACTIVE_CHAT_TARGET.type === "group" ? ACTIVE_CHAT_TARGET.id : null,
-        body: body || "",
-        reply_to_id: REPLY_TO_MSG,
-        client_msg_id: uidGen("msg")
-      };
-      if (PENDING_ATTACH?.type === "image") payload.image_data = PENDING_ATTACH.data;
-      if (PENDING_ATTACH?.type === "audio") payload.audio_data = PENDING_ATTACH.data;
-      if (PENDING_ATTACH?.type === "file") { payload.file_data = PENDING_ATTACH.data; payload.file_name = PENDING_ATTACH.name; payload.file_mime = PENDING_ATTACH.mime; }
+      // Edit existing message
+      if (WA_EDITING_MSG_ID) {
+        WA_SENDING_LOCK = true;
+        try {
+          await sbFetch(`nabdh_messages?id=eq.${WA_EDITING_MSG_ID}`, {
+            method: "PATCH", body: JSON.stringify({ body, is_edited: true, edited_at: new Date().toISOString() })
+          });
+          inp.value = ""; cancelEditChatMsg();
+          await loadChatMessages(true);
+          showToast("✏️ تم التعديل", "تم تحديث نص الرسالة");
+        } catch (e) { alert("❌ " + e.message); }
+        finally { WA_SENDING_LOCK = false; }
+        return;
+      }
 
+      WA_SENDING_LOCK = true;
+      const sendBtn = document.getElementById("chatSendBtn");
+      if (sendBtn) sendBtn.disabled = true;
+      const key = getTargetKey(ACTIVE_CHAT_TARGET.type, ACTIVE_CHAT_TARGET.id);
+
+      const itemsToSend = WA_PENDING_MEDIA.length ? [...WA_PENDING_MEDIA] : [null];
       inp.value = "";
+      autoResizeChatInput();
+      delete WA_DRAFTS[key];
+      localStorage.setItem("nabdh_chat_drafts_v34", JSON.stringify(WA_DRAFTS));
+      document.getElementById("waEmojiTray")?.classList.add("hidden");
+
       try {
-        await sbFetch("nabdh_messages", { method: "POST", body: JSON.stringify(payload) });
-        clearChatAttachment(); clearChatReply();
+        for (let i = 0; i < itemsToSend.length; i++) {
+          const att = itemsToSend[i];
+          const payload = {
+            sender_id: USER.id,
+            receiver_id: ACTIVE_CHAT_TARGET.type === "dm" ? ACTIVE_CHAT_TARGET.id : null,
+            group_id: ACTIVE_CHAT_TARGET.type === "group" ? ACTIVE_CHAT_TARGET.id : null,
+            body: i === 0 ? (extraFields?.body || body || "") : "",
+            reply_to_id: i === 0 ? REPLY_TO_MSG : null,
+            client_msg_id: uidGen("msg"),
+            ...(extraFields || {})
+          };
+          if (att?.type === "image") payload.image_data = att.data;
+          if (att?.type === "video") payload.video_data = att.data;
+          if (att?.type === "audio") { payload.audio_data = att.data; payload.audio_duration = att.duration || 0; }
+          if (att?.type === "file") { payload.file_data = att.data; payload.file_name = att.name; payload.file_mime = att.mime; payload.file_size = att.size || 0; }
+
+          try {
+            await sbFetch("nabdh_messages", { method: "POST", body: JSON.stringify(payload) });
+          } catch (e) {
+            if (!navigator.onLine) {
+              pushOfflineQueue({ path: "nabdh_messages", method: "POST", body: payload, idempotencyKey: payload.client_msg_id });
+              showToast("📶 حفظ محلي", "سيتم الإرسال تلقائياً عند عودة الإنترنت");
+            } else {
+              WA_FAILED_LOCAL_MSGS.push({ ...payload, id: payload.client_msg_id, created_at: new Date().toISOString(), _failed: true, _targetKey: key });
+              localStorage.setItem("nabdh_chat_failed_msgs", JSON.stringify(WA_FAILED_LOCAL_MSGS));
+              showToast("⚠️ فشل إرسال رسالة", "اضغط إعادة المحاولة أسفل الرسالة");
+            }
+          }
+        }
+        clearChatAttachment();
+        clearChatReply();
         await loadChatMessages(false);
-      } catch (e) {
-        if (!navigator.onLine) {
-          pushOfflineQueue({ path: "nabdh_messages", method: "POST", body: payload, idempotencyKey: payload.client_msg_id });
-          clearChatAttachment(); clearChatReply();
-          showToast("📶 حفظ محلي", "سيتم إرسال الرسالة تلقائياً عند عودة الإنترنت");
-        } else { inp.value = body; alert("❌ " + e.message); }
+      } finally {
+        WA_SENDING_LOCK = false;
+        if (sendBtn) sendBtn.disabled = false;
       }
     }
 
+    async function retryFailedChatMsg(localId) {
+      const idx = WA_FAILED_LOCAL_MSGS.findIndex(x => x.id === localId);
+      if (idx === -1) return;
+      const item = WA_FAILED_LOCAL_MSGS[idx];
+      const payload = { ...item };
+      delete payload.id; delete payload._failed; delete payload._targetKey; delete payload.created_at;
+      try {
+        await sbFetch("nabdh_messages", { method: "POST", body: JSON.stringify(payload) });
+        WA_FAILED_LOCAL_MSGS.splice(idx, 1);
+        localStorage.setItem("nabdh_chat_failed_msgs", JSON.stringify(WA_FAILED_LOCAL_MSGS));
+        await loadChatMessages(false);
+        showToast("✅ تم الإرسال", "نجحت إعادة إرسال الرسالة");
+      } catch (e) { alert("❌ ما زال الإرسال متعذراً: " + e.message); }
+    }
+
     async function togglePinMsg(id, val) {
-      return runSafeAction('pinMsg_'+id, async () => { await sbFetch(`nabdh_messages?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ is_pinned: val }) }); await loadChatMessages(false); }, val ? 'تم تثبيت الرسالة' : 'تم إلغاء التثبيت');
+      return runSafeAction('pinMsg_' + id, async () => {
+        await sbFetch(`nabdh_messages?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ is_pinned: val }) });
+        await loadChatMessages(true);
+      }, val ? 'تم تثبيت الرسالة' : 'تم إلغاء التثبيت');
     }
+
     async function deleteChatMsg(id) {
-      if (!confirm("حذف الرسالة؟")) return;
-      return runSafeAction('delMsg_'+id, async () => { await sbFetch(`nabdh_messages?id=eq.${id}`, { method: "DELETE" }); await loadChatMessages(false); }, 'تم حذف الرسالة');
+      if (!confirm("حذف هذه الرسالة؟")) return;
+      return runSafeAction('delMsg_' + id, async () => {
+        await sbFetch(`nabdh_messages?id=eq.${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ is_deleted: true, body: "", image_data: null, file_data: null, audio_data: null, video_data: null, deleted_by: USER.id })
+        });
+        await loadChatMessages(true);
+      }, 'تم حذف الرسالة');
     }
+
+    // Forward Modal
+    function openForwardModal(msgIds) {
+      const targets = [
+        ...ALL_GROUPS.map(g => ({ type: "group", id: g.id, label: "👥 " + g.name })),
+        ...ALL_USERS.filter(u => u.id !== USER.id && u.is_active).map(u => ({ type: "dm", id: u.id, label: "👤 " + u.full_name }))
+      ];
+      openModal("↪️ إعادة توجيه إلى...", targets.map(t =>
+        `<button class="btn btn-outline btn-block" style="margin-bottom:6px;text-align:right;" onclick='execForward(${JSON.stringify(msgIds)}, "${t.type}", ${t.id})'>${escapeHtml(t.label)}</button>`
+      ).join(""));
+    }
+    async function execForward(msgIds, targetType, targetId) {
+      closeModal();
+      const origs = CHAT_MSGS_CACHE.filter(m => msgIds.includes(m.id));
+      for (const m of origs) {
+        const payload = {
+          sender_id: USER.id,
+          receiver_id: targetType === "dm" ? targetId : null,
+          group_id: targetType === "group" ? targetId : null,
+          body: m.body || "", image_data: m.image_data || null, video_data: m.video_data || null,
+          audio_data: m.audio_data || null, file_data: m.file_data || null, file_name: m.file_name || null,
+          file_mime: m.file_mime || null, file_size: m.file_size || 0,
+          forwarded_from: String(m.sender_id), client_msg_id: uidGen("fwd")
+        };
+        await sbFetch("nabdh_messages", { method: "POST", body: JSON.stringify(payload) }).catch(() => {});
+      }
+      clearSelectedMsgs();
+      showToast("↪️ تمت إعادة التوجيه", `تم توجيه ${origs.length} رسالة بنجاح`);
+    }
+
+    // Read Receipts Viewer (Who read this announcement/group msg)
+    function showMsgReadInfo(msgId) {
+      const m = CHAT_MSGS_CACHE.find(x => x.id === msgId);
+      if (!m) return;
+      const readers = (Array.isArray(m.read_by) ? m.read_by : []).map(uid => ALL_USERS.find(u => u.id === uid)?.full_name || ("موظف #" + uid));
+      openModal("👁️ تفاصيل قراءة الرسالة", `
+        <p style="font-size:0.82rem;color:#64748b;">وقت الإرسال: ${fmtDateLabel(m.created_at)} ${fmtTimeShort(m.created_at)}</p>
+        <h4>قرأها (${readers.length}):</h4>
+        ${readers.length ? readers.map(n => `<div class="item-row">✓✓ ${escapeHtml(n)}</div>`).join("") : '<div class="alert a-info">لم يقرأها أحد بعد.</div>'}
+      `);
+    }
+
+    // Shared Media Gallery (Images, Videos, Docs, Links, Pinned)
+    function openSharedMediaModal(initialTab) {
+      const imgs = CHAT_MSGS_CACHE.filter(m => !m.is_deleted && (m.image_data || m.video_data));
+      const docs = CHAT_MSGS_CACHE.filter(m => !m.is_deleted && m.file_data);
+      const links = CHAT_MSGS_CACHE.filter(m => !m.is_deleted && /(https?:\/\/[^\s]+)/.test(m.body || ""));
+      const pins = CHAT_MSGS_CACHE.filter(m => !m.is_deleted && m.is_pinned);
+      openModal("🖼️ الوسائط والملفات المشتركة", `
+        <div class="alert a-info" style="font-size:0.78rem;">الصور/الفيديو (${imgs.length}) • المستندات (${docs.length}) • الروابط (${links.length}) • المثبتة (${pins.length})</div>
+        ${initialTab === 'pinned' || pins.length ? `<h4>📌 الرسائل المثبتة</h4>${pins.map(p => `<div class="item-row">${escapeHtml(msgPreviewText(p))}</div>`).join("") || '<small>لا يوجد</small>'}` : ''}
+        <h4>🖼️ الصور والفيديو</h4>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">
+          ${imgs.map(i => i.image_data ? `<img src="${i.image_data}" style="width:100%;height:78px;object-fit:cover;border-radius:8px;cursor:pointer;" onclick="openImgViewer(this.src)" />` : `<div class="item-row">🎬 فيديو</div>`).join("") || '<small style="grid-column:1/-1;color:#94a3b8;">لا توجد صور</small>'}
+        </div>
+        <h4>📄 المستندات</h4>
+        ${docs.map(d => `<div class="item-row flex-between"><span>${escapeHtml(d.file_name)}</span><a href="${d.file_data}" download="${escapeHtml(d.file_name)}">تنزيل</a></div>`).join("") || '<small style="color:#94a3b8;">لا توجد مستندات</small>'}
+        <h4>🔗 الروابط</h4>
+        ${links.map(l => `<div class="item-row">${linkifySafe(escapeHtml((l.body||'').slice(0,120)))}</div>`).join("") || '<small style="color:#94a3b8;">لا توجد روابط</small>'}
+      `);
+    }
+
+    // Chat Options Menu (Pin, Mute, Archive, Group Management, Pharmacy Send)
+    function openChatOptionsMenu() {
+      const key = getTargetKey(ACTIVE_CHAT_TARGET.type, ACTIVE_CHAT_TARGET.id);
+      const p = getPref(key);
+      openModal("خيارات المحادثة", `
+        <button class="btn btn-outline btn-block" style="margin-bottom:6px;" onclick="savePrefLocal('${key}',{is_pinned:${!p.is_pinned}});closeModal();showToast('📌 تم التحديث','تم تحديث التثبيت');">${p.is_pinned ? 'إلغاء تثبيت المحادثة' : '📌 تثبيت المحادثة في الأعلى'}</button>
+        <button class="btn btn-outline btn-block" style="margin-bottom:6px;" onclick="savePrefLocal('${key}',{is_muted:${!p.is_muted}});closeModal();showToast('🔇 تم التحديث','تم تحديث كتم الإشعارات');">${p.is_muted ? '🔔 إلغاء كتم الإشعارات' : '🔇 كتم إشعارات هذه المحادثة'}</button>
+        <button class="btn btn-outline btn-block" style="margin-bottom:6px;" onclick="savePrefLocal('${key}',{is_archived:${!p.is_archived}});closeModal();backToWaHome();showToast('📦 تم التحديث','تم تحديث الأرشفة');">${p.is_archived ? 'إخراج من الأرشيف' : '📦 أرشفة المحادثة'}</button>
+        <button class="btn btn-accent btn-block" style="margin-bottom:6px;" onclick="closeModal();openQuickPharmacySendModal(true);">🏥 إرسال تقرير صيدلية لهذه المحادثة</button>
+        <button class="btn btn-outline btn-block" onclick="closeModal();openActiveChatInfoModal();">ℹ️ معلومات ${ACTIVE_CHAT_TARGET.type === 'group' ? 'المجموعة والأعضاء' : 'الموظف والملف الشخصي'}</button>
+      `);
+    }
+
+    // Active Chat Info (Employee Profile OR Group Info/Members/Admins)
+    function openActiveChatInfoModal() {
+      if (ACTIVE_CHAT_TARGET.type === "dm") {
+        const u = ALL_USERS.find(x => x.id === ACTIVE_CHAT_TARGET.id);
+        if (!u) return;
+        openModal("👤 الملف الشخصي للموظف", `
+          <div style="text-align:center;margin-bottom:10px;">
+            <div style="display:inline-block;">${avatarHtml(u.full_name, u.avatar_data, isUserOnline(u), 'width:74px;height:74px;font-size:1.4rem;')}</div>
+            <h3 style="margin:6px 0 2px;">${escapeHtml(u.full_name)}</h3>
+            <div style="font-size:0.8rem;color:#8A5A44;">${escapeHtml(u.job_title || u.role)}</div>
+          </div>
+          <div class="item-row"><strong>رقم الهاتف:</strong> ${escapeHtml(u.phone)}</div>
+          <div class="item-row"><strong>الحالة:</strong> ${escapeHtml(u.status_text || 'متاح في صيدلية نَبْض')}</div>
+          <div class="item-row"><strong>الظهور:</strong> ${formatLastSeen(u)}</div>
+        `);
+      } else {
+        const g = ALL_GROUPS.find(x => x.id === ACTIVE_CHAT_TARGET.id);
+        if (!g) return;
+        const canManage = isManager() || hasPerm("manage_chat") || g.admin_user_id === USER.id || (Array.isArray(g.admin_ids) && g.admin_ids.includes(USER.id));
+        const members = Array.isArray(g.member_ids) && g.member_ids.length ? ALL_USERS.filter(u => g.member_ids.includes(u.id)) : ALL_USERS.filter(u => u.is_active);
+        openModal("👥 معلومات المجموعة", `
+          <div class="item-row"><strong>اسم المجموعة:</strong> ${escapeHtml(g.name)}</div>
+          <div class="item-row"><strong>الوصف:</strong> ${escapeHtml(g.description || 'مجموعة عمل رسمية في صيدلية نَبْض')}</div>
+          <div class="item-row"><strong>النوع:</strong> ${g.is_announcement_only ? 'إعلانات الإدارة فقط' : 'مجموعة تفاعلية'}</div>
+          <h4>الأعضاء (${members.length})</h4>
+          ${members.map(m => `<div class="item-row flex-between"><span>${escapeHtml(m.full_name)} (${escapeHtml(m.role)})</span>${g.admin_user_id === m.id ? '<span class="badge b-ok">مشرف</span>' : ''}</div>`).join("")}
+          ${canManage ? `<hr style="margin:10px 0;border:none;border-top:1px solid var(--border);"><label>تعديل وصف المجموعة</label><input id="edGrpDesc" value="${escapeHtml(g.description || '')}" /><button class="btn btn-accent btn-block" style="margin-top:6px;" onclick="updateGroupDesc(${g.id})">حفظ الوصف</button>` : ''}
+        `);
+      }
+    }
+    async function updateGroupDesc(gid) {
+      const desc = document.getElementById("edGrpDesc").value.trim();
+      await sbFetch(`nabdh_chat_groups?id=eq.${gid}`, { method: "PATCH", body: JSON.stringify({ description: desc }) }).catch(() => {});
+      closeModal(); await loadCoreMetadata(); updateConvHeader(); showToast("✅ تم الحفظ", "تم تحديث وصف المجموعة");
+    }
+
+    // My Profile & Privacy
+    function openMyProfileModal() {
+      openModal("👤 ملفي الشخصي وإعدادات الخصوصية", `
+        <div style="text-align:center;margin-bottom:8px;">${avatarHtml(USER.full_name, USER.avatar_data, true, 'width:68px;height:68px;margin:0 auto;font-size:1.3rem;')}</div>
+        <label>تغيير الصورة الشخصية</label>
+        <input id="myAvFile" type="file" accept="image/*" />
+        <label>المسمى الوظيفي</label>
+        <input id="myJobTitle" value="${escapeHtml(USER.job_title || USER.role)}" />
+        <label>الحالة النصية</label>
+        <input id="myStatusTxt" value="${escapeHtml(USER.status_text || 'متاح في صيدلية نَبْض')}" />
+        <label style="display:flex;align-items:center;gap:6px;margin-top:6px;"><input type="checkbox" id="myHideLastSeen" style="width:auto;" ${USER.hide_last_seen ? 'checked' : ''} /> إخفاء آخر ظهور عن الموظفين</label>
+        <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="saveMyProfile()">حفظ الملف الشخصي</button>
+      `);
+    }
+    async function saveMyProfile() {
+      const patch = {
+        job_title: document.getElementById("myJobTitle").value.trim(),
+        status_text: document.getElementById("myStatusTxt").value.trim(),
+        hide_last_seen: document.getElementById("myHideLastSeen").checked
+      };
+      const f = document.getElementById("myAvFile")?.files?.[0];
+      if (f) patch.avatar_data = await compressPhoto(f);
+      await sbFetch(`nabdh_users?id=eq.${USER.id}`, { method: "PATCH", body: JSON.stringify(patch) }).catch(() => {});
+      USER = { ...USER, ...patch };
+      localStorage.setItem("nabdh_sb_user", JSON.stringify(USER));
+      closeModal(); await loadCoreMetadata(); renderWaHome();
+      showToast("✅ تم الحفظ", "تم تحديث ملفك الشخصي وخصوصيتك");
+    }
+
+    // Employee Statuses (Stories)
+    function openPostStatusModal() {
+      openModal("✨ نشر حالة جديدة (تظهر 24 ساعة)", `
+        <label>نص الحالة</label>
+        <textarea id="stBody" rows="3" placeholder="اكتب تحديثاً سريعاً للفريق..."></textarea>
+        <label>صورة أو فيديو قصير (اختياري)</label>
+        <input id="stMedia" type="file" accept="image/*,video/*" />
+        <label>الخصوصية</label>
+        <select id="stPriv"><option value="all">جميع موظفي الصيدلية</option><option value="managers">الإدارة فقط</option></select>
+        <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="publishStatus()">نشر الحالة</button>
+      `);
+    }
+    async function publishStatus() {
+      const body = document.getElementById("stBody").value.trim();
+      const f = document.getElementById("stMedia")?.files?.[0];
+      if (!body && !f) return alert("اكتب نصاً أو اختر صورة/فيديو");
+      let media_data = null, media_type = "text";
+      if (f) {
+        if (f.type.startsWith("image/")) { media_data = await compressPhoto(f); media_type = "image"; }
+        else if (f.size <= 5 * 1024 * 1024) {
+          media_type = "video";
+          media_data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+        } else return alert("حجم الفيديو أكبر من 5 ميجابايت");
+      }
+      await sbFetch("nabdh_chat_statuses", {
+        method: "POST",
+        body: JSON.stringify({ user_id: USER.id, body, media_data, media_type, privacy: document.getElementById("stPriv").value })
+      }).catch(e => alert("⚠️ شغّل ملف الترقية SQL أولاً: " + e.message));
+      closeModal(); await refreshWaInboxData(); renderWaHome();
+      showToast("✨ تم النشر", "ظهرت حالتك للفريق لمدة 24 ساعة");
+    }
+    function viewStatusModal(id) {
+      const s = WA_STATUSES.find(x => x.id === id); if (!s) return;
+      const u = ALL_USERS.find(x => x.id === s.user_id);
+      const viewers = Array.isArray(s.viewers) ? s.viewers : [];
+      if (s.user_id !== USER.id && !viewers.includes(USER.id)) {
+        sbFetch(`nabdh_chat_statuses?id=eq.${s.id}`, { method: "PATCH", body: JSON.stringify({ viewers: [...viewers, USER.id] }) }).catch(() => {});
+      }
+      openModal(`حالة ${u ? u.full_name : 'موظف'}`, `
+        ${s.media_type === 'image' && s.media_data ? `<img src="${s.media_data}" style="width:100%;border-radius:10px;margin-bottom:8px;" />` : ''}
+        ${s.media_type === 'video' && s.media_data ? `<video controls src="${s.media_data}" style="width:100%;border-radius:10px;margin-bottom:8px;"></video>` : ''}
+        ${s.body ? `<div style="background:#FAF6F3;padding:12px;border-radius:10px;font-weight:700;text-align:center;">${escapeHtml(s.body)}</div>` : ''}
+        <div style="font-size:0.74rem;color:#8A5A44;margin-top:8px;">👁️ شاهدها ${viewers.length} موظف • ${fmtTimeShort(s.created_at)}</div>
+      `);
+    }
+
+    // New Chat Picker
+    function openNewChatPicker() {
+      const others = ALL_USERS.filter(u => u.id !== USER.id && u.is_active);
+      openModal("✎ بدء محادثة جديدة", others.map(u =>
+        `<div class="wa-chat-row" onclick="closeModal();openChatConversation('dm',${u.id})">
+          ${avatarHtml(u.full_name, u.avatar_data, isUserOnline(u))}
+          <div><strong>${escapeHtml(u.full_name)}</strong><div style="font-size:0.74rem;color:#8A5A44;">${escapeHtml(u.job_title || u.role)} • ${u.phone}</div></div>
+        </div>`
+      ).join(""));
+    }
+
+    // Create Group (with members & description)
     function openCreateGroupModal() {
-      openModal("إنشاء مجموعة محادثة", `
-        <label>اسم المجموعة</label><input id="ngName" placeholder="مجموعة الوردية المسائية" />
-        <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ngAnn" style="width:auto;" /> مجموعة إعلانات للإدارة فقط</label>
+      const others = ALL_USERS.filter(u => u.is_active);
+      openModal("إنشاء مجموعة رسمية", `
+        <label>اسم المجموعة</label><input id="ngName" placeholder="مجموعة الطلبيات والمشتريات" />
+        <label>وصف المجموعة</label><input id="ngDesc" placeholder="متابعة النواقص والموردين يومياً" />
+        <label style="display:flex;align-items:center;gap:6px;margin:6px 0;"><input type="checkbox" id="ngAnn" style="width:auto;" /> مجموعة إعلانات للإدارة فقط</label>
+        <label>اختر الأعضاء</label>
+        <div style="max-height:140px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:6px;">
+          ${others.map(u => `<label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;margin:3px 0;"><input type="checkbox" class="ng-mem" value="${u.id}" checked style="width:auto;" /> ${escapeHtml(u.full_name)} (${escapeHtml(u.role)})</label>`).join("")}
+        </div>
         <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="createChatGroup()">إنشاء المجموعة</button>
       `);
     }
-    async function createChatGroup() { return runSafeAction('mkGrp', async () => {
-      const name = document.getElementById("ngName").value.trim();
-      if (!name) return;
-      await sbFetch("nabdh_chat_groups", { method: "POST", body: JSON.stringify({ name, admin_user_id: USER.id, is_announcement_only: document.getElementById("ngAnn").checked }) });
-      closeModal(); await openChatTab(); }, 'تم إنشاء المجموعة');
+    async function createChatGroup() {
+      return runSafeAction('mkGrp', async () => {
+        const name = document.getElementById("ngName").value.trim();
+        if (!name) return;
+        const member_ids = Array.from(document.querySelectorAll(".ng-mem:checked")).map(c => Number(c.value));
+        await sbFetch("nabdh_chat_groups", {
+          method: "POST",
+          body: JSON.stringify({
+            name, description: document.getElementById("ngDesc").value.trim(),
+            admin_user_id: USER.id, admin_ids: [USER.id], member_ids,
+            is_announcement_only: document.getElementById("ngAnn").checked
+          })
+        });
+        closeModal(); await openChatTab();
+      }, 'تم إنشاء المجموعة الرسمية');
+    }
+
+    // NABDH CASH Pharmacy Deep-Link Integration
+    function openQuickPharmacySendModal(intoActive) {
+      const mgr = ALL_USERS.find(u => u.phone === SUPER_ADMIN_PHONE || u.role === "MANAGER");
+      const acc = ALL_USERS.find(u => u.role === "ACCOUNTANT");
+      const clk = ALL_USERS.find(u => u.role === "ORDER_CLERK");
+      const presets = [
+        { label: "📊 إرسال تقرير التصفية للمحاسب", tab: "accountant", tabLbl: "شاشة العد السري", text: "📊 تقرير تصفية وردية جاهز للمراجعة والاعتماد في شاشة العد السري.", to: intoActive ? null : (acc ? { type: "dm", id: acc.id } : { type: "group", id: 1 }) },
+        { label: "📦 إرسال تقرير النواقص للمدير", tab: "orders", tabLbl: "لوحة الطلبيات والنواقص", text: "📦 تم تحديث قائمة النواقص والمقربات اليومية — يرجى المراجعة والاعتماد.", to: intoActive ? null : (mgr ? { type: "dm", id: mgr.id } : { type: "group", id: 1 }) },
+        { label: "🛒 إرسال طلب شراء للاعتماد", tab: "orders", tabLbl: "أوامر الشراء", text: "🛒 تم رفع أمر شراء جديد للمورد وهو بانتظار اعتماد المدير العام.", to: intoActive ? null : (mgr ? { type: "dm", id: mgr.id } : { type: "group", id: 1 }) },
+        { label: "⚠️ تنبيه أصناف منتهية / قريبة الانتهاء", tab: "inventory", tabLbl: "المخزون والدفعات", text: "⚠️ تنبيه عاجل: توجد دفعات منتهية أو قريبة من الانتهاء تحتاج عزل ومراجعة فورية.", to: intoActive ? null : (clk ? { type: "dm", id: clk.id } : { type: "group", id: 1 }) }
+      ];
+      openModal("🏥 إرسال رسالة مرتبطة بنظام الصيدلية", presets.map((p, i) =>
+        `<button class="btn btn-outline btn-block" style="margin-bottom:7px;text-align:right;" onclick='sendPharmacyLinkedMsg(${JSON.stringify(p)})'>${p.label}</button>`
+      ).join(""));
+    }
+    async function sendPharmacyLinkedMsg(p) {
+      closeModal();
+      if (p.to) openChatConversation(p.to.type, p.to.id);
+      await sendChatMsg({ body: p.text, linked_tab: p.tab, linked_label: p.tabLbl });
+    }
+
+    // Manager Chat Governance Panel
+    function openAdminChatGovModal() {
+      if (!isManager()) return;
+      openModal("⚙️ لوحة المدير لإدارة المحادثات", `
+        <h4>📢 إرسال إعلان رسمي لجميع الموظفين</h4>
+        <textarea id="govAnnBody" rows="3" placeholder="اكتب الإعلان الرسمي هنا..."></textarea>
+        <button class="btn btn-accent btn-block" style="margin:6px 0 12px;" onclick="sendOfficialBroadcast()">إرسال وتثبيت الإعلان</button>
+        <div class="alert a-info" style="font-size:0.78rem;">
+          <strong>حالة خدمة المحادثات:</strong> متصلة سحابياً بـ Supabase PostgreSQL • المجموعات النشطة: ${ALL_GROUPS.length} • الموظفون النشطون: ${ALL_USERS.filter(u=>u.is_active).length} • سياسة الحذف: توثيق محفوظ بدون مراقبة خفية.
+        </div>
+        <button class="btn btn-outline btn-block" onclick="closeModal();openCreateGroupModal();">+ إنشاء مجموعة قسم جديدة</button>
+      `);
+    }
+    async function sendOfficialBroadcast() {
+      const txt = document.getElementById("govAnnBody").value.trim();
+      if (!txt) return;
+      await sbFetch("nabdh_messages", {
+        method: "POST",
+        body: JSON.stringify({ sender_id: USER.id, group_id: 1, body: "📢 إعلان إداري: " + txt, is_pinned: true, client_msg_id: uidGen("ann") })
+      });
+      closeModal(); openChatConversation("group", 1);
+      showToast("📢 تم نشر الإعلان", "تم تثبيته وإرساله لجميع الموظفين");
     }
 
     async function checkIncomingChatAlert() {
       const msgs = await sbFetch(`nabdh_messages?or=(receiver_id.eq.${USER.id},receiver_id.is.null)&order=id.desc&limit=1`).catch(() => []);
       if (msgs && msgs.length) {
         const m = msgs[0];
-        if (INIT_DONE && m.id > LAST_GLOBAL_MSG_ID && m.sender_id !== USER.id) {
+        const tKey = getTargetKey(m.group_id ? "group" : "dm", m.group_id || m.sender_id);
+        const muted = getPref(tKey).is_muted;
+        if (INIT_DONE && m.id > LAST_GLOBAL_MSG_ID && m.sender_id !== USER.id && !muted) {
           const s = ALL_USERS.find(u => u.id === m.sender_id);
-          firePhoneNotification(`💬 رسالة جديدة — ${s ? s.full_name : 'موظف'}`, m.body || (m.image_data ? "📷 صورة" : m.audio_data ? "🎤 رسالة صوتية" : "📎 ملف"));
+          firePhoneNotification(`💬 ${s ? s.full_name : 'موظف'}`, msgPreviewText(m));
         }
         LAST_GLOBAL_MSG_ID = Math.max(LAST_GLOBAL_MSG_ID, m.id);
       }
