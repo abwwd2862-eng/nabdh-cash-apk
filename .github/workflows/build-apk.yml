@@ -19,6 +19,23 @@ jobs:
         run: |
           mkdir -p ~/.android
           keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NabdhPharmacy,O=Nabdh,C=YE" -startdate 2025/01/01 00:00:00 || true
+      - name: Prepare Official Nabdh Launcher Icons (All Densities + Adaptive v26)
+        run: |
+          cp app/src/main/res/mipmap-xxhdpi/ic_launcher.png /tmp/nabdh_icon.png
+          rm -rf app/src/main/res/mipmap-anydpi-v26
+          rm -f app/src/main/res/mipmap-*/ic_launcher*.webp app/src/main/res/mipmap-*/ic_launcher*.xml
+          for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p app/src/main/res/$d
+            cp /tmp/nabdh_icon.png app/src/main/res/$d/ic_launcher.png
+            cp /tmp/nabdh_icon.png app/src/main/res/$d/ic_launcher_round.png
+          done
+          mkdir -p app/src/main/res/drawable-nodpi app/src/main/res/drawable app/src/main/res/values app/src/main/res/mipmap-anydpi-v26
+          cp /tmp/nabdh_icon.png app/src/main/res/drawable-nodpi/nabdh_launcher_fg.png
+          echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#F6F4F2</color></resources>' > app/src/main/res/values/ic_launcher_background.xml
+          echo '<?xml version="1.0" encoding="utf-8"?><inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/nabdh_launcher_fg" android:inset="16%" />' > app/src/main/res/drawable/nabdh_launcher_foreground.xml
+          echo '<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background" /><foreground android:drawable="@drawable/nabdh_launcher_foreground" /></adaptive-icon>' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          ls -lh app/src/main/res/mipmap-*/ic_launcher.png app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
       - name: Build Debug APK
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
