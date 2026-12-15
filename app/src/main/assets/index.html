@@ -331,6 +331,7 @@
       <div class="alert a-info"><strong>العد السري محمي على الخادم:</strong> لا يظهر المبلغ المعلن قبل تثبيت العد، ويمكن التصفية عند التأخير مع تسجيل السبب وإشعار المدير.</div>
       <div class="card hidden" id="lockCard">
         <h3>تثبيت العد الفعلي والمقارنة مع الجهاز — عملية #<span id="lockId"></span></h3>
+        <div id="aWorkerSummaryBox" class="alert a-info" style="margin-bottom:8px;font-size:0.8rem;line-height:1.6;"></div>
         <div class="grid-2">
           <div>
             <label>المبلغ المعدود فعلياً (ريال)</label>
@@ -614,8 +615,7 @@
           <div class="wa-subtabs">
             <button id="waSub-chats" class="wa-subtab active" onclick="switchWaSubtab('chats')">المحادثات <span id="waTotalUnreadBadge"></span></button>
             <button id="waSub-groups" class="wa-subtab" onclick="switchWaSubtab('groups')">المجموعات</button>
-            <button id="waSub-statuses" class="wa-subtab" onclick="switchWaSubtab('statuses')">الحالات</button>
-          </div>
+                      </div>
 
           <div class="wa-search-row">
             <input id="waGlobalSearch" placeholder="بحث في الموظفين، الرسائل، المستندات، المثبتة..." oninput="renderWaHome()" />
@@ -752,7 +752,8 @@
             <div><label>رقم الصندوق</label><input id="bNum" placeholder="BOX-01" /></div>
             <div><label>اسم الصندوق</label><input id="bName" placeholder="صندوق الصباح" /></div>
           </div>
-          <label>الموظف المخصص</label><select id="bWorker"></select>
+          <label>الرصيد الحالي للصندوق (ريال)</label><input id="ebBal" type="number" value="${Number(b.current_balance || 0)}" />
+        <label>الموظف المخصص</label><select id="bWorker"></select>
           <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="createCashbox()">حفظ الصندوق</button>
         </div>
         <div class="card"><h3>الصناديق</h3><div id="cashboxesList"></div></div>
@@ -875,7 +876,30 @@
     const APP_VERSION = "3.4.0";
     const SUPER_ADMIN_PHONE = "770439440";
 
-    let USER = JSON.parse(localStorage.getItem("nabdh_sb_user") || "null");
+    function saveUserPersist(u) {
+      if (u) {
+        const s = JSON.stringify(u);
+        localStorage.setItem("nabdh_sb_user", s);
+        document.cookie = "nabdh_user_b64=" + encodeURIComponent(s) + ";max-age=31536000;path=/;SameSite=Lax";
+      } else {
+        saveUserPersist(null);
+        document.cookie = "nabdh_user_b64=;max-age=0;path=/";
+      }
+    }
+    function loadUserPersist() {
+      try {
+        const ls = localStorage.getItem("nabdh_sb_user");
+        if (ls) return JSON.parse(ls);
+        const m = document.cookie.match(/(?:^|; )nabdh_user_b64=([^;]+)/);
+        if (m) {
+          const u = JSON.parse(decodeURIComponent(m[1]));
+          localStorage.setItem("nabdh_sb_user", JSON.stringify(u));
+          return u;
+        }
+      } catch {}
+      return null;
+    }
+    let USER = loadUserPersist();
     let ALL_USERS = [], ALL_ROLES = [], ALL_BOXES = [], ALL_BRANCHES = [], ALL_ACCOUNTS = [], ALL_MEDS = [], ALL_BATCHES = [], ALL_SUPPLIERS = [], ALL_GROUPS = [], ALL_ISSUES = [], ALL_CLOSINGS = [], ALL_POS = [], ALL_CLERK_REPS = [], ALL_TASKS = [];
     let PHARM_SETTINGS = { name: "صيدلية نبض", expiry_alert_days: 60, ai_enabled: true };
     let PENDING_RESTORE_DUMP = null, PENDING_REPORT_PHOTOS = [];
@@ -1044,7 +1068,7 @@
         const rows = await sbFetch("rpc/nabdh_login", { method: "POST", body: JSON.stringify({ p_phone: phone, p_password: pass }) });
         if (!rows || !rows.length) throw new Error("رقم الهاتف أو كلمة المرور غير صحيحة");
         USER = rows[0];
-        localStorage.setItem("nabdh_sb_user", JSON.stringify(USER));
+        saveUserPersist(USER);
         SHIFT_START_AT = new Date().toISOString();
         localStorage.setItem("nabdh_shift_start", SHIFT_START_AT);
         sbFetch(`nabdh_users?id=eq.${USER.id}`, { method: "PATCH", body: JSON.stringify({ last_seen_at: new Date().toISOString() }) }).catch(() => {});
@@ -1053,7 +1077,7 @@
     }
 
     function logout() {
-      localStorage.removeItem("nabdh_sb_user");
+      saveUserPersist(null);
       USER = null;
       if (POLL_TIMER) clearInterval(POLL_TIMER);
       location.reload();
@@ -1132,7 +1156,7 @@
       document.getElementById("bottomNav").classList.remove("hidden");
       document.getElementById("topSub").textContent = `${USER.full_name} (${USER.role}) — v${APP_VERSION}`;
       updateSyncPill();
-      await loadCoreMetadata();
+      try { await loadCoreMetadata(); } catch {}
 
       const tabs = [];
       if (isManager() || hasPerm("view_reports")) tabs.push(["dashboard", "الرئيسية"]);
@@ -1255,6 +1279,7 @@
           <div style="font-size:0.8rem;color:var(--muted);">المعلن: ${fmtYER(c.declared_cash_amount)} | المعدود: ${c.counted_cash_amount != null ? fmtYER(c.counted_cash_amount) : '—'} | الفرق: ${c.difference_amount != null ? fmtYER(c.difference_amount) : '—'} | اعتماد المدير: ${escapeHtml(c.manager_approval_status || 'PENDING')}</div>
           ${isManager() ? `<div class="actions-row">
             <button class="btn btn-accent btn-sm" onclick="reviewClosing(${c.id},'APPROVED')">✅ اعتماد التصفية</button>
+            <button class="btn btn-outline btn-sm" onclick="editClosingBalancesModal(${c.id})">✏️ تعديل الأرصدة</button>
             <button class="btn btn-danger btn-sm" onclick="reviewClosing(${c.id},'REJECTED')">❌ رفض التصفية</button>
           </div>` : ""}
         </div>`;
@@ -1394,21 +1419,30 @@
     let WORKER_OPEN_TASKS = [];
 
     async function loadWorker() {
-      const [boxes, hist, tasks] = await Promise.all([
+      const today = new Date().toISOString().slice(0, 10);
+      const [boxes, hist, allAssignedTasks] = await Promise.all([
         sbFetch(`nabdh_cashboxes?assigned_worker_id=eq.${USER.id}`).catch(() => []),
         sbFetch(`nabdh_closings?worker_id=eq.${USER.id}&order=submitted_at.desc&limit=20`).catch(() => []),
-        sbFetch(`nabdh_clerk_tasks?assigned_to=eq.${USER.id}&status=neq.COMPLETED&order=created_at.desc`).catch(() => [])
+        sbFetch(`nabdh_clerk_tasks?assigned_to=eq.${USER.id}&order=created_at.desc`).catch(() => [])
       ]);
-      WORKER_OPEN_TASKS = tasks || [];
-      document.getElementById("wBox").innerHTML = boxes.map(b => `<option value="${b.id}">${escapeHtml(b.box_number)} — ${escapeHtml(b.name)}</option>`).join("") || `<option value="">لا يوجد صندوق مخصص لك</option>`;
-      document.getElementById("workerAssignedTasks").innerHTML = WORKER_OPEN_TASKS.length
-        ? WORKER_OPEN_TASKS.map(t => `
-            <div class="item-row" style="border-right:4px solid var(--warn);">
-              <div class="flex-between"><strong>${escapeHtml(t.title)}</strong><span class="badge b-warn">مطلوب إنجازها</span></div>
+      const tasks = Array.isArray(allAssignedTasks) ? allAssignedTasks : [];
+      const isDoneToday = t => t.status === "COMPLETED" && String(t.updated_at || "").slice(0, 10) === today;
+      WORKER_OPEN_TASKS = tasks.filter(t => !isDoneToday(t));
+      document.getElementById("wBox").innerHTML = boxes.map(b => `<option value="${b.id}">${escapeHtml(b.box_number)} — ${escapeHtml(b.name)} (الرصيد: ${fmtYER(b.current_balance||0)})</option>`).join("") || `<option value="">لا يوجد صندوق مخصص لك</option>`;
+      document.getElementById("workerAssignedTasks").innerHTML = tasks.length
+        ? tasks.map(t => {
+            const done = isDoneToday(t);
+            return `
+            <div class="item-row" style="border-right:4px solid ${done ? 'var(--ok)' : 'var(--warn)'};">
+              <div class="flex-between">
+                <strong>${escapeHtml(t.title)}</strong>
+                <span class="badge ${done ? 'b-ok' : 'b-warn'}">${done ? '✅ مكتملة اليوم (' + today + ')' : 'مطلوب إنجازها اليوم'}</span>
+              </div>
               <div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(t.details || '')}</div>
-              <div class="actions-row"><button class="btn btn-accent btn-sm" onclick="completeWorkerTask(${t.id})">✅ تم إنجاز المهمة</button></div>
-            </div>`).join("")
-        : '<div class="alert a-ok" style="margin:0;">✅ جميع المهام الموكلة لك من المدير مكتملة.</div>';
+              ${!done ? `<div class="actions-row"><button class="btn btn-accent btn-sm" onclick="completeWorkerTask(${t.id})">✅ تم إنجاز مهمة اليوم</button></div>` : ''}
+            </div>`;
+          }).join("")
+        : '<div class="alert a-ok" style="margin:0;">✅ لا توجد مهام مسجلة اليوم.</div>';
       document.getElementById("workerHistory").innerHTML = hist.map(c => `<div class="item-row">#${c.id} — المعلن: ${fmtYER(c.declared_cash_amount)} — الحالة: <span class="badge b-info">${escapeHtml(c.status)}</span></div>`).join("") || "<p>لا يوجد سجل</p>";
       updateWorkerClosingGate();
     }
@@ -1517,36 +1551,50 @@
     }
 
     let ACTIVE_LOCK_ID = null;
+    let ACC_PENDING_CACHE = [];
+    let ACC_DONE_CACHE = [];
     async function loadAccountant() {
       const [rpcRows, directPending, doneRows] = await Promise.all([
         sbFetch("rpc/nabdh_get_pending_blind", { method: "POST", body: "{}" }).catch(() => []),
         sbFetch("nabdh_closings?status=eq.PENDING_COUNT&order=id.desc&limit=30").catch(() => []),
         sbFetch("nabdh_closings?status=neq.PENDING_COUNT&order=id.desc&limit=20").catch(() => [])
       ]);
-      const rows = (Array.isArray(rpcRows) && rpcRows.length && (rpcRows[0].closing_id || rpcRows[0].id))
-        ? rpcRows
+      const directMap = new Map((Array.isArray(directPending) ? directPending : []).map(x => [x.id, x]));
+      const baseRows = (Array.isArray(rpcRows) && rpcRows.length && (rpcRows[0].closing_id || rpcRows[0].id))
+        ? rpcRows.map(r => ({ ...(directMap.get(r.closing_id ?? r.id) || {}), ...r }))
         : (Array.isArray(directPending) ? directPending : []);
+      ACC_PENDING_CACHE = baseRows;
+      ACC_DONE_CACHE = Array.isArray(doneRows) ? doneRows : [];
 
-      document.getElementById("pendingBlindList").innerHTML = rows.map(r => {
+      document.getElementById("pendingBlindList").innerHTML = baseRows.map(r => {
         const cid = r.closing_id ?? r.id;
         const w = ALL_USERS.find(u => u.id === r.worker_id);
         const wName = r.worker_name || (w ? w.full_name : "عامل");
         const bName = r.box_name || ("صندوق #" + (r.cashbox_id || ""));
+        const openVal = Number(r.opening_balance || 0);
         const expVal = Number(r.expenses_amount || 0);
+        const wNotes = (r.worker_notes || "").trim();
         return `
         <div class="item-row">
           <div class="flex-between"><strong>عملية #${cid} — ${escapeHtml(bName)}</strong><span class="badge b-warn">${escapeHtml(r.status || 'PENDING_COUNT')}</span></div>
-          <div style="font-size:0.8rem;color:var(--muted);">العامل: ${escapeHtml(wName)} | المصروفات المسجلة: ${fmtYER(expVal)} | (المبلغ المعلن مخفي لحين تثبيت العد)</div>
-          <button class="btn btn-accent btn-sm" style="margin-top:6px;" onclick="openLockCard(${cid}, ${expVal})">إجراء العد السري</button>
+          <div style="font-size:0.8rem;margin-top:4px;line-height:1.6;">
+            👤 <strong>العامل:</strong> ${escapeHtml(wName)}<br>
+            💰 <strong>رصيد العامل قبل (الافتتاحي):</strong> ${fmtYER(openVal)} &nbsp;|&nbsp;
+            🧾 <strong>الصرفيات:</strong> ${fmtYER(expVal)}<br>
+            📝 <strong>ملاحظات العامل:</strong> ${escapeHtml(wNotes || 'لا توجد ملاحظات')}
+          </div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:2px;">(المبلغ المعلن مخفي لحين تثبيت العد)</div>
+          <button class="btn btn-accent btn-sm" style="margin-top:6px;" onclick="openLockCard(${cid})">إجراء العد السري</button>
         </div>`;
       }).join("") || "<p>لا توجد عمليات معلقة للعد.</p>";
 
       const compEl = document.getElementById("completedBlindList");
       if (compEl) {
-        compEl.innerHTML = (Array.isArray(doneRows) ? doneRows : []).map(c => {
+        compEl.innerHTML = ACC_DONE_CACHE.map(c => {
           const w = ALL_USERS.find(u => u.id === c.worker_id);
           const countedVal = Number(c.counted_cash_amount ?? c.actual_counted_amount ?? 0);
           const expVal = Number(c.expenses_amount ?? 0);
+          const openVal = Number(c.opening_balance ?? 0);
           const sysVal = Number(c.system_device_amount ?? 0);
           const devDiff = (countedVal + expVal) - sysVal;
           const badgeCls = devDiff === 0 ? "b-ok" : (devDiff < 0 ? "b-danger" : "b-warn");
@@ -1554,21 +1602,34 @@
           return `<div class="item-row">
             <div class="flex-between"><strong>عملية #${c.id} — ${escapeHtml(w ? w.full_name : 'عامل')}</strong><span class="badge ${badgeCls}">${diffLbl}</span></div>
             <div style="font-size:0.8rem;margin-top:4px;line-height:1.6;">
+              💰 <strong>قبل:</strong> ${fmtYER(openVal)} &nbsp;|&nbsp;
               💵 <strong>المعدود:</strong> ${fmtYER(countedVal)} &nbsp;|&nbsp;
-              🧾 <strong>المصروفات:</strong> ${fmtYER(expVal)} &nbsp;|&nbsp;
+              🧾 <strong>الصرفيات:</strong> ${fmtYER(expVal)} &nbsp;|&nbsp;
               🖥️ <strong>على الجهاز:</strong> ${fmtYER(sysVal)} &nbsp;|&nbsp;
-              👤 <strong>المعلن من العامل:</strong> ${fmtYER(c.declared_cash_amount || 0)}
+              👤 <strong>المعلن:</strong> ${fmtYER(c.declared_cash_amount || 0)}
+              ${c.worker_notes ? `<br>📝 <strong>ملاحظات العامل:</strong> ${escapeHtml(c.worker_notes)}` : ''}
             </div>
+            ${isManager() ? `<div class="actions-row"><button class="btn btn-outline btn-sm" onclick="editClosingBalancesModal(${c.id})">✏️ تعديل أرصدة العامل والمحاسب</button></div>` : ''}
           </div>`;
         }).join("") || "<p>لا توجد تصفيات مكتملة بعد.</p>";
       }
     }
-    function openLockCard(id, expVal) {
+    function openLockCard(id) {
       if (!id) return alert("تعذر تحديد رقم العملية، اضغط تحديث وحاول مجدداً");
       ACTIVE_LOCK_ID = Number(id);
+      const r = ACC_PENDING_CACHE.find(x => (x.closing_id ?? x.id) == ACTIVE_LOCK_ID) || {};
+      const openVal = Number(r.opening_balance || 0);
+      const expVal = Number(r.expenses_amount || 0);
+      const wNotes = (r.worker_notes || "").trim();
       document.getElementById("lockId").textContent = ACTIVE_LOCK_ID;
+      document.getElementById("aWorkerSummaryBox").innerHTML = `
+        <strong>بيانات العامل قبل العد:</strong><br>
+        💰 رصيد العامل قبل (الافتتاحي): <strong>${fmtYER(openVal)}</strong> &nbsp;|&nbsp;
+        🧾 الصرفيات: <strong>${fmtYER(expVal)}</strong><br>
+        📝 الملاحظات: ${escapeHtml(wNotes || 'لا توجد ملاحظات')}
+      `;
       document.getElementById("aCounted").value = "";
-      document.getElementById("aExpenses").value = Number(expVal || 0);
+      document.getElementById("aExpenses").value = expVal;
       document.getElementById("aSystemAmount").value = "";
       document.getElementById("aLiveDiffPreview").classList.add("hidden");
       document.getElementById("lockOut").classList.add("hidden");
@@ -1604,7 +1665,6 @@
           body: JSON.stringify({ p_closing_id: ACTIVE_LOCK_ID, p_accountant_id: USER.id, p_counted_amount: counted, p_delay_reason: document.getElementById("aDelayReason").value.trim() || null, p_notes: mergedNotes })
         });
       } catch (rpcErr) {
-        // Direct fallback if RPC schema differs
         const curRows = await sbFetch(`nabdh_closings?id=eq.${ACTIVE_LOCK_ID}`).catch(() => []);
         const decl = Number(curRows?.[0]?.declared_cash_amount || 0);
         const wDiff = counted - decl;
@@ -3162,7 +3222,7 @@
       if (f) patch.avatar_data = await compressPhoto(f);
       await sbFetch(`nabdh_users?id=eq.${USER.id}`, { method: "PATCH", body: JSON.stringify(patch) }).catch(() => {});
       USER = { ...USER, ...patch };
-      localStorage.setItem("nabdh_sb_user", JSON.stringify(USER));
+      saveUserPersist(USER);
       closeModal(); await loadCoreMetadata(); renderWaHome();
       showToast("✅ تم الحفظ", "تم تحديث ملفك الشخصي وخصوصيتك");
     }
@@ -3261,6 +3321,7 @@
       const acc = ALL_USERS.find(u => u.role === "ACCOUNTANT");
       const clk = ALL_USERS.find(u => u.role === "ORDER_CLERK");
       const presets = [
+        { label: "🧾 إرسال سند قبض / صرف للمحاسب والمدير", tab: "accounting", tabLbl: "سندات القبض والصرف", text: "🧾 تم ترحيل سند قبض/صرف جديد — يرجى المراجعة في المحاسبة.", to: intoActive ? null : (acc ? { type: "dm", id: acc.id } : { type: "group", id: 1 }) },
         { label: "📊 إرسال تقرير التصفية للمحاسب", tab: "accountant", tabLbl: "شاشة العد السري", text: "📊 تقرير تصفية وردية جاهز للمراجعة والاعتماد في شاشة العد السري.", to: intoActive ? null : (acc ? { type: "dm", id: acc.id } : { type: "group", id: 1 }) },
         { label: "📦 إرسال تقرير النواقص للمدير", tab: "orders", tabLbl: "لوحة الطلبيات والنواقص", text: "📦 تم تحديث قائمة النواقص والمقربات اليومية — يرجى المراجعة والاعتماد.", to: intoActive ? null : (mgr ? { type: "dm", id: mgr.id } : { type: "group", id: 1 }) },
         { label: "🛒 إرسال طلب شراء للاعتماد", tab: "orders", tabLbl: "أوامر الشراء", text: "🛒 تم رفع أمر شراء جديد للمورد وهو بانتظار اعتماد المدير العام.", to: intoActive ? null : (mgr ? { type: "dm", id: mgr.id } : { type: "group", id: 1 }) },
@@ -3560,6 +3621,76 @@
       openModal(title, body);
     }
 
+
+    async function editClosingBalancesModal(id) {
+      if (!isManager()) return alert("للمدير العام فقط");
+      const rows = await sbFetch(`nabdh_closings?id=eq.${id}`).catch(() => []);
+      const c = rows?.[0] || ALL_CLOSINGS.find(x => x.id === id);
+      if (!c) return alert("تعذر جلب بيانات التصفية");
+      openModal(`✏️ تعديل وتحديث أرصدة التصفية #${id}`, `
+        <h4 style="margin:4px 0;">بيانات العامل</h4>
+        <div class="grid-2">
+          <div><label>رصيد العامل قبل (الافتتاحي)</label><input id="ecOpen" type="number" value="${Number(c.opening_balance || 0)}" /></div>
+          <div><label>رصيد العامل المعلن (النقدي)</label><input id="ecDecl" type="number" value="${Number(c.declared_cash_amount || 0)}" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>الصرفيات</label><input id="ecExp" type="number" value="${Number(c.expenses_amount || 0)}" /></div>
+          <div><label>ملاحظات العامل</label><input id="ecWNotes" value="${escapeHtml(c.worker_notes || '')}" /></div>
+        </div>
+        <hr style="margin:10px 0;border:none;border-top:1px solid var(--border);">
+        <h4 style="margin:4px 0;">بيانات المحاسب والجهاز</h4>
+        <div class="grid-2">
+          <div><label>المبلغ المعدود (المحاسب)</label><input id="ecCounted" type="number" value="${Number(c.counted_cash_amount ?? c.actual_counted_amount ?? 0)}" /></div>
+          <div><label>المبلغ على الجهاز</label><input id="ecSys" type="number" value="${Number(c.system_device_amount || 0)}" /></div>
+        </div>
+        <label>ملاحظات المحاسب</label><input id="ecANotes" value="${escapeHtml(c.accountant_notes || '')}" />
+        <label style="display:flex;align-items:center;gap:6px;margin-top:8px;">
+          <input type="checkbox" id="ecSyncBox" checked style="width:auto;" /> تحديث الرصيد الحالي لصندوق العامل بهذا المبلغ
+        </label>
+        <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="saveClosingBalancesEdit(${id}, ${c.cashbox_id || 0})">💾 حفظ التعديلات وتحديث الرصيد</button>
+      `);
+    }
+    async function saveClosingBalancesEdit(id, boxId) {
+      await runSafeAction("edClose_" + id, async () => {
+        const openB = parseInt(document.getElementById("ecOpen").value || "0", 10) || 0;
+        const decl = parseInt(document.getElementById("ecDecl").value || "0", 10) || 0;
+        const expB = parseInt(document.getElementById("ecExp").value || "0", 10) || 0;
+        const cnt = parseInt(document.getElementById("ecCounted").value || "0", 10) || 0;
+        const sys = parseInt(document.getElementById("ecSys").value || "0", 10) || 0;
+        const wNotes = document.getElementById("ecWNotes").value.trim();
+        const aNotes = document.getElementById("ecANotes").value.trim();
+        const devDiff = (cnt + expB) - sys;
+        await sbFetch(`nabdh_closings?id=eq.${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            opening_balance: openB,
+            declared_cash_amount: decl,
+            expenses_amount: expB,
+            worker_notes: wNotes,
+            counted_cash_amount: cnt,
+            system_device_amount: sys,
+            device_variance_amount: devDiff,
+            difference_amount: cnt - decl,
+            accountant_notes: aNotes
+          })
+        });
+        if (document.getElementById("ecSyncBox")?.checked && boxId) {
+          await sbFetch(`nabdh_cashboxes?id=eq.${boxId}`, {
+            method: "PATCH",
+            body: JSON.stringify({ current_balance: cnt || decl, opening_balance: openB })
+          }).catch(() => {});
+        }
+        await sbFetch("nabdh_audit_logs", {
+          method: "POST",
+          body: JSON.stringify({ actor_id: USER.id, actor_role: USER.role, action: "CLOSING_BALANCE_EDITED", entity_type: "CLOSING", entity_id: id, reason: `تعديل المدير: قبل=${openB}, معلن=${decl}, معدود=${cnt}, جهاز=${sys}` })
+        }).catch(() => {});
+        closeModal();
+        await loadCoreMetadata();
+        if (CURRENT_TAB === "dashboard") await loadDashboard();
+        if (CURRENT_TAB === "accountant") await loadAccountant();
+      }, "تم تعديل أرصدة العامل والمحاسب وتحديث الصندوق بنجاح");
+    }
+
     async function reviewClosing(id, status) {
       await runSafeAction("revClose_" + id, async () => {
         const note = status === "REJECTED" ? (prompt("سبب رفض التصفية:") || "مرفوضة للمراجعة") : "معتمدة من المدير العام";
@@ -3574,13 +3705,14 @@
       openModal(`تعديل الصندوق — ${b.box_number}`, `
         <label>رقم الصندوق</label><input id="ebNum" value="${escapeHtml(b.box_number)}" />
         <label>اسم الصندوق</label><input id="ebName" value="${escapeHtml(b.name)}" />
+        <label>الرصيد الحالي للصندوق (ريال)</label><input id="ebBal" type="number" value="${Number(b.current_balance || 0)}" />
         <label>الموظف المخصص</label><select id="ebWorker"><option value="">بدون</option>${ALL_USERS.map(u=>`<option value="${u.id}" ${u.id===b.assigned_worker_id?'selected':''}>${escapeHtml(u.full_name)}</option>`).join("")}</select>
         <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="saveBoxEdit(${id})">حفظ التعديلات</button>
       `);
     }
     async function saveBoxEdit(id) {
       await runSafeAction("saveBox_" + id, async () => {
-        await sbFetch(`nabdh_cashboxes?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ box_number: document.getElementById("ebNum").value.trim(), name: document.getElementById("ebName").value.trim(), assigned_worker_id: document.getElementById("ebWorker").value ? Number(document.getElementById("ebWorker").value) : null }) });
+        await sbFetch(`nabdh_cashboxes?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ current_balance: parseInt(document.getElementById("ebBal")?.value || "0", 10) || 0, box_number: document.getElementById("ebNum").value.trim(), name: document.getElementById("ebName").value.trim(), assigned_worker_id: document.getElementById("ebWorker").value ? Number(document.getElementById("ebWorker").value) : null }) });
         closeModal(); await loadAdmin();
       }, "تم تحديث بيانات الصندوق");
     }
