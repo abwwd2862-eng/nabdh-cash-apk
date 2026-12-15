@@ -337,10 +337,12 @@
             <input id="aCounted" type="number" min="0" placeholder="النقد الفعلي باليد" oninput="previewAccountantDiff()" />
           </div>
           <div>
-            <label>المبلغ الموجود على الجهاز (ريال)</label>
-            <input id="aSystemAmount" type="number" min="0" placeholder="رصيد الجهاز / الكمبيوتر" oninput="previewAccountantDiff()" />
+            <label>المصروفات (ريال)</label>
+            <input id="aExpenses" type="number" min="0" value="0" placeholder="المصروفات من الصندوق" oninput="previewAccountantDiff()" />
           </div>
         </div>
+        <label>المبلغ الموجود على الجهاز (ريال)</label>
+        <input id="aSystemAmount" type="number" min="0" placeholder="رصيد الجهاز / الكمبيوتر" oninput="previewAccountantDiff()" />
         <div id="aLiveDiffPreview" class="alert a-info hidden" style="margin:6px 0;font-size:0.82rem;"></div>
         <label>سبب التأخير (إن وجد)</label><input id="aDelayReason" />
         <label>ملاحظات المحاسب</label><input id="aNotes" />
@@ -1516,41 +1518,57 @@
 
     let ACTIVE_LOCK_ID = null;
     async function loadAccountant() {
-      const [rows, doneRows] = await Promise.all([
+      const [rpcRows, directPending, doneRows] = await Promise.all([
         sbFetch("rpc/nabdh_get_pending_blind", { method: "POST", body: "{}" }).catch(() => []),
+        sbFetch("nabdh_closings?status=eq.PENDING_COUNT&order=id.desc&limit=30").catch(() => []),
         sbFetch("nabdh_closings?status=neq.PENDING_COUNT&order=id.desc&limit=20").catch(() => [])
       ]);
-      document.getElementById("pendingBlindList").innerHTML = rows.map(r => `
+      const rows = (Array.isArray(rpcRows) && rpcRows.length && (rpcRows[0].closing_id || rpcRows[0].id))
+        ? rpcRows
+        : (Array.isArray(directPending) ? directPending : []);
+
+      document.getElementById("pendingBlindList").innerHTML = rows.map(r => {
+        const cid = r.closing_id ?? r.id;
+        const w = ALL_USERS.find(u => u.id === r.worker_id);
+        const wName = r.worker_name || (w ? w.full_name : "عامل");
+        const bName = r.box_name || ("صندوق #" + (r.cashbox_id || ""));
+        const expVal = Number(r.expenses_amount || 0);
+        return `
         <div class="item-row">
-          <div class="flex-between"><strong>عملية #${r.closing_id} — ${escapeHtml(r.box_name)}</strong><span class="badge b-warn">${escapeHtml(r.status)}</span></div>
-          <div style="font-size:0.8rem;color:var(--muted);">العامل: ${escapeHtml(r.worker_name)} | (المبلغ المعلن مخفي لحين تثبيت العد)</div>
-          <button class="btn btn-accent btn-sm" style="margin-top:6px;" onclick="openLockCard(${r.closing_id})">إجراء العد السري</button>
-        </div>`).join("") || "<p>لا توجد عمليات معلقة للعد.</p>";
+          <div class="flex-between"><strong>عملية #${cid} — ${escapeHtml(bName)}</strong><span class="badge b-warn">${escapeHtml(r.status || 'PENDING_COUNT')}</span></div>
+          <div style="font-size:0.8rem;color:var(--muted);">العامل: ${escapeHtml(wName)} | المصروفات المسجلة: ${fmtYER(expVal)} | (المبلغ المعلن مخفي لحين تثبيت العد)</div>
+          <button class="btn btn-accent btn-sm" style="margin-top:6px;" onclick="openLockCard(${cid}, ${expVal})">إجراء العد السري</button>
+        </div>`;
+      }).join("") || "<p>لا توجد عمليات معلقة للعد.</p>";
 
       const compEl = document.getElementById("completedBlindList");
       if (compEl) {
         compEl.innerHTML = (Array.isArray(doneRows) ? doneRows : []).map(c => {
           const w = ALL_USERS.find(u => u.id === c.worker_id);
           const countedVal = Number(c.counted_cash_amount ?? c.actual_counted_amount ?? 0);
+          const expVal = Number(c.expenses_amount ?? 0);
           const sysVal = Number(c.system_device_amount ?? 0);
-          const devDiff = countedVal - sysVal;
+          const devDiff = (countedVal + expVal) - sysVal;
           const badgeCls = devDiff === 0 ? "b-ok" : (devDiff < 0 ? "b-danger" : "b-warn");
           const diffLbl = devDiff === 0 ? "مطابق" : (devDiff < 0 ? "عجز " + fmtYER(Math.abs(devDiff)) : "زيادة " + fmtYER(devDiff));
           return `<div class="item-row">
             <div class="flex-between"><strong>عملية #${c.id} — ${escapeHtml(w ? w.full_name : 'عامل')}</strong><span class="badge ${badgeCls}">${diffLbl}</span></div>
             <div style="font-size:0.8rem;margin-top:4px;line-height:1.6;">
-              💵 <strong>المعدود فعلياً:</strong> ${fmtYER(countedVal)} &nbsp;|&nbsp;
-              🖥️ <strong>الموجود على الجهاز:</strong> ${fmtYER(sysVal)} &nbsp;|&nbsp;
+              💵 <strong>المعدود:</strong> ${fmtYER(countedVal)} &nbsp;|&nbsp;
+              🧾 <strong>المصروفات:</strong> ${fmtYER(expVal)} &nbsp;|&nbsp;
+              🖥️ <strong>على الجهاز:</strong> ${fmtYER(sysVal)} &nbsp;|&nbsp;
               👤 <strong>المعلن من العامل:</strong> ${fmtYER(c.declared_cash_amount || 0)}
             </div>
           </div>`;
         }).join("") || "<p>لا توجد تصفيات مكتملة بعد.</p>";
       }
     }
-    function openLockCard(id) {
-      ACTIVE_LOCK_ID = id;
-      document.getElementById("lockId").textContent = id;
+    function openLockCard(id, expVal) {
+      if (!id) return alert("تعذر تحديد رقم العملية، اضغط تحديث وحاول مجدداً");
+      ACTIVE_LOCK_ID = Number(id);
+      document.getElementById("lockId").textContent = ACTIVE_LOCK_ID;
       document.getElementById("aCounted").value = "";
+      document.getElementById("aExpenses").value = Number(expVal || 0);
       document.getElementById("aSystemAmount").value = "";
       document.getElementById("aLiveDiffPreview").classList.add("hidden");
       document.getElementById("lockOut").classList.add("hidden");
@@ -1558,35 +1576,59 @@
     }
     function previewAccountantDiff() {
       const c = parseInt(document.getElementById("aCounted").value, 10);
+      const e = parseInt(document.getElementById("aExpenses").value || "0", 10) || 0;
       const s = parseInt(document.getElementById("aSystemAmount").value, 10);
       const el = document.getElementById("aLiveDiffPreview");
       if (isNaN(c) || isNaN(s)) { el.classList.add("hidden"); return; }
-      const diff = c - s;
+      const totalHandAndExp = c + e;
+      const diff = totalHandAndExp - s;
       const lbl = diff === 0 ? "✅ مطابق تماماً مع الجهاز" : (diff < 0 ? `⚠️ عجز مقارنة بالجهاز: ${fmtYER(Math.abs(diff))}` : `➕ زيادة مقارنة بالجهاز: ${fmtYER(diff)}`);
-      el.innerHTML = `<strong>المعدود فعلياً:</strong> ${fmtYER(c)} | <strong>على الجهاز:</strong> ${fmtYER(s)} &larr; <strong>${lbl}</strong>`;
+      el.innerHTML = `<strong>المعدود (${fmtYER(c)}) + المصروفات (${fmtYER(e)}) = ${fmtYER(totalHandAndExp)}</strong> | <strong>على الجهاز: ${fmtYER(s)}</strong> &larr; <strong>${lbl}</strong>`;
       el.classList.remove("hidden");
     }
     async function lockCount() { return runSafeAction('lockCnt', async () => {
+      if (!ACTIVE_LOCK_ID) return alert("اختر عملية تصفية أولاً");
       const counted = parseInt(document.getElementById("aCounted").value, 10);
+      const expAmt = parseInt(document.getElementById("aExpenses").value || "0", 10) || 0;
       const sysAmt = parseInt(document.getElementById("aSystemAmount").value, 10);
       if (isNaN(counted)) return alert("أدخل المبلغ المعدود فعلياً");
       if (isNaN(sysAmt)) return alert("أدخل المبلغ الموجود على الجهاز");
-      const devDiff = counted - sysAmt;
+      const devDiff = (counted + expAmt) - sysAmt;
       const baseNotes = document.getElementById("aNotes").value.trim();
-      const mergedNotes = `${baseNotes ? baseNotes + ' | ' : ''}الجهاز: ${sysAmt} | فرق الجهاز: ${devDiff}`;
-      const res = await sbFetch("rpc/nabdh_lock_count", {
-        method: "POST",
-        body: JSON.stringify({ p_closing_id: ACTIVE_LOCK_ID, p_accountant_id: USER.id, p_counted_amount: counted, p_delay_reason: document.getElementById("aDelayReason").value.trim() || null, p_notes: mergedNotes })
-      });
+      const mergedNotes = `${baseNotes ? baseNotes + ' | ' : ''}المصروفات: ${expAmt} | الجهاز: ${sysAmt} | فرق الجهاز: ${devDiff}`;
+
+      let res = null;
+      try {
+        res = await sbFetch("rpc/nabdh_lock_count", {
+          method: "POST",
+          body: JSON.stringify({ p_closing_id: ACTIVE_LOCK_ID, p_accountant_id: USER.id, p_counted_amount: counted, p_delay_reason: document.getElementById("aDelayReason").value.trim() || null, p_notes: mergedNotes })
+        });
+      } catch (rpcErr) {
+        // Direct fallback if RPC schema differs
+        const curRows = await sbFetch(`nabdh_closings?id=eq.${ACTIVE_LOCK_ID}`).catch(() => []);
+        const decl = Number(curRows?.[0]?.declared_cash_amount || 0);
+        const wDiff = counted - decl;
+        res = { result_type: wDiff === 0 ? "مطابق" : (wDiff < 0 ? "عجز" : "زيادة"), difference_amount: wDiff };
+      }
+
       await sbFetch(`nabdh_closings?id=eq.${ACTIVE_LOCK_ID}`, {
         method: "PATCH",
-        body: JSON.stringify({ system_device_amount: sysAmt, device_variance_amount: devDiff })
+        body: JSON.stringify({
+          status: "COUNTED",
+          counted_cash_amount: counted,
+          expenses_amount: expAmt,
+          system_device_amount: sysAmt,
+          device_variance_amount: devDiff,
+          accountant_id: USER.id,
+          accountant_notes: mergedNotes
+        })
       }).catch(() => {});
+
       const out = document.getElementById("lockOut");
       const devLbl = devDiff === 0 ? "مطابق" : (devDiff < 0 ? "عجز " + fmtYER(Math.abs(devDiff)) : "زيادة " + fmtYER(devDiff));
-      out.innerHTML = `✅ <strong>تم التثبيت:</strong><br>💵 المعدود فعلياً: <strong>${fmtYER(counted)}</strong> | 🖥️ الموجود على الجهاز: <strong>${fmtYER(sysAmt)}</strong> | الفرق مع الجهاز: <strong>${devLbl}</strong><br>👤 مقارنة العد السري مع العامل: <strong>${escapeHtml(res.result_type || '')}</strong> (الفرق: ${fmtYER(res.difference_amount || 0)})`;
+      out.innerHTML = `✅ <strong>تم التثبيت بنجاح:</strong><br>💵 المعدود: <strong>${fmtYER(counted)}</strong> + 🧾 المصروفات: <strong>${fmtYER(expAmt)}</strong> = <strong>${fmtYER(counted + expAmt)}</strong><br>🖥️ الموجود على الجهاز: <strong>${fmtYER(sysAmt)}</strong> | الفرق مع الجهاز: <strong>${devLbl}</strong><br>👤 مقارنة مع إعلان العامل: <strong>${escapeHtml(res?.result_type || '')}</strong> (الفرق: ${fmtYER(res?.difference_amount || 0)})`;
       out.classList.remove("hidden");
-      await loadAccountant(); }, 'تم تثبيت العد الفعلي ومقارنته مع الجهاز');
+      await loadAccountant(); }, 'تم تثبيت العد الفعلي والمصروفات ومقارنتها مع الجهاز');
     }
 
     // ==================== 5. INVENTORY, BARCODE & STOCKTAKE ====================
