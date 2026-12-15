@@ -32,7 +32,7 @@ jobs:
           mkdir -p app/src/main/res/drawable-nodpi app/src/main/res/drawable app/src/main/res/values app/src/main/res/mipmap-anydpi-v26
           cp /tmp/nabdh_icon.png app/src/main/res/drawable-nodpi/nabdh_launcher_fg.png
           echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#F6F4F2</color></resources>' > app/src/main/res/values/ic_launcher_background.xml
-          echo '<?xml version="1.0" encoding="utf-8"?><inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/nabdh_launcher_fg" android:inset="16%" />' > app/src/main/res/drawable/nabdh_launcher_foreground.xml
+          echo '<?xml version="1.0" encoding="utf-8"?><inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/nabdh_launcher_fg" android:inset="6%" />' > app/src/main/res/drawable/nabdh_launcher_foreground.xml
           echo '<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background" /><foreground android:drawable="@drawable/nabdh_launcher_foreground" /></adaptive-icon>' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           cp app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           ls -lh app/src/main/res/mipmap-*/ic_launcher.png app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
