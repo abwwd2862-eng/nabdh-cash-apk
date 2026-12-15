@@ -32,7 +32,7 @@ public class MainActivity extends AppCompatActivity {
     wv = new WebView(this);
     WebSettings s = wv.getSettings();
     s.setJavaScriptEnabled(true);
-    s.setDomStorageEnabled(true);
+    s.setDomStorageEnabled(true); s.setDatabaseEnabled(true); android.webkit.CookieManager.getInstance().setAcceptCookie(true);
     s.setAllowFileAccess(true);
     s.setMediaPlaybackRequiresUserGesture(false);
     wv.addJavascriptInterface(new Object() {
