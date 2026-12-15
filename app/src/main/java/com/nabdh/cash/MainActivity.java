@@ -85,6 +85,16 @@ public class MainActivity extends AppCompatActivity {
       }
     }, "AndroidUpdater");
     wv.setWebViewClient(new WebViewClient() {
+      @Override public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+        if (failingUrl != null && !failingUrl.startsWith("file://")) {
+          view.loadUrl("file:///android_asset/index.html");
+        }
+      }
+      @Override public void onReceivedHttpError(WebView view, android.webkit.WebResourceRequest req, android.webkit.WebResourceResponse resp) {
+        if (req.isForMainFrame() && resp.getStatusCode() >= 400) {
+          view.loadUrl("file:///android_asset/index.html");
+        }
+      }
       @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
         String u = req.getUrl().toString();
         if (u.startsWith("file://")) return false;
@@ -113,7 +123,9 @@ public class MainActivity extends AppCompatActivity {
         return true;
       }
     });
-    wv.loadUrl("file:///android_asset/index.html");
+    final String liveUrl = "https://abwwd2862-eng.github.io/nabdh-cash-apk/index.html";
+    wv.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+    wv.loadUrl(liveUrl);
     setContentView(wv);
   }
   @Override protected void onActivityResult(int req, int res, Intent data) {
